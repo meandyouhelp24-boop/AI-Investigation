@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The AI Investigation</title>
+<style>
+:root{--g:#173C30;--c:#F3F0E8;--au:#E7B85C;--b:#8CCFE0;--red:#e2574a;--mono:"Courier New",Courier,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#07120e;color:var(--c);font:17px/1.55 "Trebuchet MS",Verdana,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.12;margin:0 0 .5em}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+section{max-width:1040px;margin:0 auto;padding:44px 18px}
+section>h2{font-size:clamp(1.5rem,5vw,2.3rem);text-transform:uppercase;letter-spacing:.07em;border-left:6px solid var(--au);padding-left:14px}
+.hero{position:relative;overflow:hidden;min-height:92vh;display:grid;place-items:center;text-align:center;padding:60px 18px}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,#07120e 100%)}
+.hi2{position:relative;z-index:2;animation:rise .9s}
+.hero h1{font-size:clamp(2.6rem,10vw,5.6rem);letter-spacing:.09em;text-transform:uppercase;margin:.1em 0 .2em;background:linear-gradient(180deg,#fff4cf,#E7B85C 55%,#a8761f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 14px rgba(0,0,0,.8))}
+.sub{font-size:1.2rem;max-width:560px;margin:0 auto 8px;text-shadow:0 2px 8px #000}
+.tag{font:700 .95rem var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--b);margin:0 0 26px;text-shadow:0 0 12px rgba(140,207,224,.6)}
+.stamp{display:inline-block;border:2px solid var(--red);color:var(--red);font:700 .8rem var(--mono);letter-spacing:.22em;padding:4px 14px;transform:rotate(-3deg);background:rgba(0,0,0,.35)}
+.tw{animation:p 3s infinite}.fl{animation:fk 4s infinite alternate}@keyframes fk{50%{opacity:.7}}
+.b{background:linear-gradient(180deg,#f6d88f,#d9a63f);color:#2b1c10;border:0;border-radius:10px;padding:13px 26px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.92rem;box-shadow:0 4px 0 #8a6a1d,0 8px 18px rgba(0,0,0,.45),0 0 22px rgba(231,184,92,.25);transition:.15s}
+.b:hover{transform:translateY(-2px);box-shadow:0 6px 0 #8a6a1d,0 12px 22px rgba(0,0,0,.5),0 0 34px rgba(231,184,92,.5)}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6a1d}
+.b:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.b.ghost,.box .b.ghost{background:rgba(0,0,0,.4);color:var(--au)!important;box-shadow:inset 0 0 0 2px var(--au)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:30px 18px;padding-top:14px}
+.card{position:relative;text-align:left;border:0;color:#2b1e0e;padding:48px 16px 16px;min-height:172px;border-radius:2px 12px 8px 8px;background:linear-gradient(165deg,#e3c07e,#c9a05a);box-shadow:0 12px 20px rgba(0,0,0,.55),inset 0 0 30px rgba(120,80,20,.25);transform:rotate(var(--r,0));transition:transform .25s,box-shadow .25s}
+.card::before{content:attr(data-n);position:absolute;top:-14px;left:0;padding:3px 16px;background:#c9a05a;border-radius:8px 8px 0 0;font:700 .75rem var(--mono);letter-spacing:.14em}
+.card::after{content:"";position:absolute;left:10px;right:10px;top:8px;height:30px;background:#f6f1e3;border-radius:2px;box-shadow:0 1px 0 #d8cfb8}
+.card>*{position:relative;z-index:1}
+.card:hover,.card:focus-visible{transform:rotate(0) translateY(-8px) scale(1.03);box-shadow:0 20px 30px rgba(0,0,0,.6),0 0 28px rgba(231,184,92,.45)}
+.card .ic{position:absolute;top:-8px;right:12px;z-index:2;width:46px;height:46px;border-radius:50%;background:radial-gradient(#1d4a3b,#07120e);border:2px solid var(--au);display:grid;place-items:center;color:var(--au);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.card .ic svg,.hi svg{width:24px;height:24px}.hi svg{width:30px;height:30px;vertical-align:-6px;color:var(--au)}
+.card h3{font-size:1.1rem;margin:6px 0 .3em;color:#2b1e0e}.card p{margin:0;font-size:.88rem;color:#4a3719}
+.card .st2{position:absolute;left:18px;top:14px;font:700 .7rem var(--mono);letter-spacing:.2em;color:#b23a2b;z-index:1}
+.card.done .st2{color:#1f7a3c;border:2px solid #1f7a3c;padding:0 6px;transform:rotate(-5deg);font-size:.8rem;left:14px;top:12px}
+.card.done{filter:saturate(.8)}
+.bar{height:22px;background:#050e0b;border:1px solid #2b5646;border-radius:4px;position:relative;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#E7B85C,#fff1c1);box-shadow:0 0 16px #E7B85C;width:0;transition:width .8s}
+.bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(11.111% - 3px),#050e0b calc(11.111% - 3px) 11.111%)}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.bd{padding:8px 14px;border-radius:999px;background:#0a1a15;border:1px dashed #4a6f60;opacity:.55;font-size:.88rem}
+.bd.on{opacity:1;border:1px solid var(--au);background:linear-gradient(#2b5a47,#173C30);box-shadow:0 0 14px rgba(231,184,92,.35)}
+.help{background:none;padding:0}.help ol{counter-reset:s;list-style:none;padding:0;margin:0}
+.help li{counter-increment:s;display:flex;gap:14px;align-items:center;padding:12px 14px;margin:8px 0;background:rgba(255,255,255,.05);border-left:3px solid var(--au);border-radius:6px}
+.help li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--au);color:#111;display:grid;place-items:center;font-weight:700}
+#room{background:radial-gradient(ellipse at 50% 0,#14382d,#07120e 70%)}
+.rw{border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #7a5a22,0 0 0 9px #2a1d0a,0 30px 60px #000,0 0 50px rgba(231,184,92,.15)}
+svg{display:block;width:100%;height:auto}
+.hs{cursor:pointer;transition:filter .2s}.hs:hover,.hs:focus{filter:drop-shadow(0 0 10px #E7B85C) brightness(1.15)}.hl{fill:transparent}
+.lt{font:700 18px Verdana,sans-serif;fill:#2b1c10;text-anchor:middle}.np{animation:fk 2.4s infinite alternate}
+.pulse{animation:p 2s infinite}.dust{animation:fl2 7s ease-in-out infinite alternate}
+@keyframes p{50%{opacity:.4}}@keyframes fl2{to{transform:translate(18px,-26px)}}
+@keyframes rise{from{transform:translateY(30px) scale(.97);opacity:0}}
+.thread{stroke-dasharray:6 4;animation:th 4s linear infinite}@keyframes th{to{stroke-dashoffset:-40}}
+#ov{--edge:#E7B85C;--glow:rgba(231,184,92,.25);--bg:linear-gradient(160deg,#1b4a3b,#0b1f18);position:fixed;inset:0;background:rgba(3,9,7,.9);backdrop-filter:blur(6px);display:none;overflow:auto;z-index:9;padding:18px 12px}
+#ov.on{display:block}
+#ov[data-env=media]{--edge:#8CCFE0;--glow:rgba(140,207,224,.3);--bg:linear-gradient(rgba(7,22,32,.95),rgba(7,22,32,.98)),repeating-linear-gradient(0deg,transparent 0 23px,rgba(140,207,224,.12) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(140,207,224,.12) 23px 24px)}
+#ov[data-env=voice]{--edge:#ff9d5c;--glow:rgba(255,157,92,.3);--bg:linear-gradient(rgba(26,12,20,.94),rgba(12,8,18,.98)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60'%3E%3Cpath d='M6 30v0M18 20v20M30 8v44M42 18v24M54 25v10M66 30v0' stroke='%23ff9d5c' stroke-opacity='.16' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")}
+#ov[data-env=sec]{--edge:#5be08a;--glow:rgba(91,224,138,.28);--bg:linear-gradient(rgba(4,18,10,.95),rgba(4,14,9,.98)),repeating-linear-gradient(135deg,transparent 0 14px,rgba(91,224,138,.07) 14px 15px)}
+#ov[data-env=ai]{--edge:#b69cff;--glow:rgba(182,156,255,.3);--bg:linear-gradient(rgba(14,10,34,.95),rgba(10,8,26,.98)),radial-gradient(circle,rgba(182,156,255,.2) 1.5px,transparent 2px) 0 0/22px 22px}
+#ov[data-env=vault]{--edge:#ffd36b;--glow:rgba(255,211,107,.35);--bg:radial-gradient(circle at 50% 0,#3a2d0c,#120d03),repeating-radial-gradient(circle at 50% 120%,rgba(255,211,107,.12) 0 2px,transparent 2px 26px)}
+#ov[data-env=pc]{--edge:#6fb7ff;--glow:rgba(111,183,255,.3);--bg:linear-gradient(#0d1f33,#07111d)}
+#ov[data-env=room]{--edge:#d9a63f;--glow:rgba(217,166,63,.25);--bg:linear-gradient(rgba(30,18,9,.96),rgba(18,11,6,.98))}
+.box{position:relative;max-width:700px;margin:30px auto;padding:26px 22px 22px;border-radius:14px;color:#e8f0ea;background:var(--bg);border:1px solid var(--edge);box-shadow:0 0 0 1px #000,0 30px 60px rgba(0,0,0,.65),0 0 44px var(--glow),inset 0 0 40px rgba(0,0,0,.35);animation:rise .3s}
+.box::before{content:attr(data-lab);position:absolute;top:-15px;left:18px;font:700 .72rem var(--mono);letter-spacing:.2em;background:var(--edge);color:#07120e;padding:4px 14px;border-radius:6px 6px 0 0}
+.box h2,.box h3{color:var(--edge)}.box h2{font-size:1.6rem;text-transform:uppercase;letter-spacing:.05em}
+.x{float:right;background:rgba(0,0,0,.45);color:var(--edge);border:1px solid var(--edge);border-radius:8px;padding:5px 12px;font-family:var(--mono)}
+.note{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-left:4px solid var(--edge);border-radius:8px;padding:10px 14px;margin:10px 0}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#f1f5f0;transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--edge);box-shadow:0 0 14px var(--glow);transform:translateX(4px)}
+.opt.ok{background:rgba(60,170,90,.28);border-color:#5ad17a}.opt.no{background:rgba(220,80,60,.28);border-color:#ff7a66}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(140,207,224,.12);border-left:6px solid var(--b)}
+.qn{font:.8rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--edge);margin:0}
+.box .b{margin-top:12px}
+.win{background:linear-gradient(#10253b,#0a1522);border:1px solid #2d5b8c;border-radius:10px;padding:10px}
+.win button{display:block;width:100%;text-align:left;background:rgba(111,183,255,.1);border:1px solid rgba(111,183,255,.35);color:#cfe6ff;font-family:var(--mono);border-radius:6px;padding:9px;margin:6px 0}
+.win .txt{background:#050c14;color:#9fe6b0;font-family:var(--mono);padding:10px;border-radius:6px;margin-top:8px;border:1px solid #1d3a55}
+input{font:inherit;padding:10px;background:rgba(0,0,0,.4);color:#fff;border:1px solid var(--edge);border-radius:8px;width:100%;margin:6px 0}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.tools .opt{margin:0;text-align:center}.tools .opt.used{background:rgba(140,207,224,.2);border-color:var(--b)}
+.hp{cursor:pointer;border-bottom:2px dotted #9aa;padding:1px 3px;border-radius:4px;display:inline-block;margin:2px 0}
+.hp.sel{background:var(--au);color:#111}.hp.good{background:#1f7a3c;border-color:#5ad17a}.hp.miss{background:#8a2f22;border-color:#ff7a66}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.pc{position:relative;padding:0;border:4px solid #3a4a44;border-radius:10px;overflow:hidden;background:#000}.pc img{width:100%;display:block}
+.pc:hover:not(:disabled){border-color:var(--edge)}.pc.ok{border-color:#5ad17a}.pc.ai{border-color:var(--au)}
+.tg{position:absolute;left:6px;top:6px;background:#07120e;color:var(--c);padding:2px 8px;border-radius:6px;font-weight:700;font-size:.8rem}
+.clue{background:linear-gradient(#fff8e0,#f1e3b8);color:#2b1e0e;border:3px solid var(--au);border-radius:12px;padding:6px 16px;margin:10px 0;animation:stamp .5s;box-shadow:0 0 30px rgba(231,184,92,.4)}.clue h3{color:#173C30}
+@keyframes stamp{from{transform:scale(1.15) rotate(-2deg);opacity:0}}
+.dig{font-size:1.4rem;background:var(--au);color:#111;padding:0 8px;border-radius:6px}
+.ln{stroke-dasharray:420;stroke-dashoffset:420;animation:dr 1.2s forwards}@keyframes dr{to{stroke-dashoffset:0}}.newn{animation:p 1.4s infinite}
+.cert{text-align:center;border:6px double #b98b2e;padding:24px;background:radial-gradient(#fffaf0,#f1e3b8);color:#2b1e0e;box-shadow:0 0 40px rgba(255,211,107,.4)}.cert h2,.cert h3{color:#173C30}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--au);color:#111;padding:10px 18px;border-radius:999px;font-weight:700;z-index:70;animation:rise .3s}
+.ev{font-weight:700;color:var(--au)}
+footer{text-align:center;padding:30px;font-size:.85rem;opacity:.85}
+
+/* ===== FULL-SCREEN CINEMATIC SHELL ===== */
+body{overflow:hidden}
+#cam{position:fixed;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;transition:filter 1.2s}#cam::-webkit-scrollbar{display:none}
+#cam.zoomed{overflow:hidden}
+#zm{display:flex;height:100%;width:max-content;min-width:100%;transition:transform .8s cubic-bezier(.6,0,.2,1),filter .8s}
+#zm svg{flex:none;height:100vh;aspect-ratio:5/3;min-width:100vw}
+#zm.zoom{transform:scale(3.4);filter:blur(4px) brightness(.45)}
+#app.intro #cam{filter:blur(5px) brightness(.5)}
+#app:not(.intro) #zm{animation:dolly 2.6s cubic-bezier(.2,.7,.2,1)}
+@keyframes dolly{from{transform:scale(1.35)}}
+#hud{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.78),transparent);font:700 .7rem var(--mono);letter-spacing:.12em;transition:opacity .8s}
+.seg{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}.seg i{width:15px;height:6px;background:#1d2d27;border-radius:2px}.seg i.on{background:var(--au);box-shadow:0 0 8px var(--au)}
+.hb{background:rgba(0,0,0,.55);color:var(--au);border:1px solid var(--au);border-radius:6px;padding:6px 10px;font:inherit}.hb:hover{background:var(--au);color:#111}
+.pan{position:fixed;top:50%;transform:translateY(-50%);z-index:5;background:rgba(0,0,0,.45);color:var(--au);border:1px solid var(--au);width:42px;height:64px;border-radius:8px;font-size:1.6rem;transition:opacity .8s}.pan.l{left:8px}.pan.r{right:8px}
+#app.intro #hud,#app.intro .pan{opacity:0;pointer-events:none}
+#title{position:fixed;inset:0;z-index:7;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(ellipse at center,rgba(3,10,8,.2),rgba(3,10,8,.9));transition:opacity 1.2s}
+#app:not(.intro) #title{opacity:0;pointer-events:none}
+.tc h1{font-size:clamp(2.6rem,10vw,5.6rem);letter-spacing:.09em;text-transform:uppercase;margin:.2em 0;background:linear-gradient(180deg,#fff4cf,#E7B85C 55%,#a8761f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 14px rgba(0,0,0,.8))}
+.scn{position:fixed;inset:0;display:none;z-index:8}.scn.on{display:block}
+#cu{background:radial-gradient(ellipse at 50% 40%,#0d2030,#02060a);animation:cin .8s}@keyframes cin{from{opacity:0;transform:scale(1.15)}}
+.x.bk{position:absolute;top:14px;left:14px;z-index:3;float:none}
+.lap{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);width:min(98vw,1100px);filter:drop-shadow(0 40px 50px #000)}
+.lid{position:relative;background:linear-gradient(145deg,#2b2f35,#0d0f12);border-radius:18px 18px 6px 6px;padding:2.2% 2.2% 3.2%;box-shadow:inset 0 0 0 2px #454b53,inset 0 0 18px #000}
+.lid .cm{position:absolute;top:1%;left:50%;width:7px;height:7px;border-radius:50%;background:#1b2a3a;box-shadow:0 0 5px #4aa3ff;transform:translateX(-50%)}
+.scr{position:relative;aspect-ratio:16/10;background:linear-gradient(160deg,#0f3a55,#0a1a2c 60%,#10243a);border-radius:4px;overflow:hidden;box-shadow:0 0 70px rgba(90,170,255,.4)}
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.13),transparent 35%,transparent 70%,rgba(255,255,255,.05))}
+.base{position:relative;height:16px;margin:0 -3%;background:linear-gradient(#c9ced4,#7d838b 60%,#4a4f56);border-radius:0 0 22px 22px}.base::before{content:"";position:absolute;left:50%;top:0;width:16%;height:6px;background:#5e646c;border-radius:0 0 8px 8px;transform:translateX(-50%)}
+.os{position:absolute;inset:0;display:flex;flex-direction:column;color:#dff1ff;font-size:clamp(11px,1.6vw,16px)}
+.os .bar{display:flex;justify-content:space-between;padding:6px 12px;background:rgba(0,0,0,.5);font-family:var(--mono);letter-spacing:.1em}
+.ic3{display:flex;flex-wrap:wrap;gap:3%;padding:3%}.ic3 button{width:20%;min-width:72px;background:rgba(255,255,255,.07);border:1px solid rgba(160,210,255,.35);border-radius:10px;color:#dff1ff;padding:10px 4px}.ic3 svg{width:34%;display:block;margin:0 auto 4px;color:#8CCFE0}
+.w{position:absolute;left:5%;right:5%;top:13%;bottom:5%;background:rgba(6,16,26,.97);border:1px solid #3a7aa8;border-radius:8px;display:none;flex-direction:column;box-shadow:0 20px 40px #000;z-index:2}.w.on{display:flex}
+.wt{display:flex;justify-content:space-between;padding:8px 12px;background:#12324a;font-family:var(--mono)}.wt button{background:none;border:0;color:#fff}.wb{padding:10px 14px;overflow:auto;flex:1}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.fo{background:linear-gradient(#e3c07e,#b98b4a);color:#2b1e0e;border:0;border-radius:4px 10px 6px 6px;padding:10px;text-align:left;font-size:.85em}.fo svg{width:22px;display:block;color:#173C30}.fo.dn{outline:2px solid #5ad17a}
+.ph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,350px);height:min(86vh,720px);border-radius:46px;padding:12px;background:linear-gradient(145deg,#8a8f98,#2a2d33 40%,#6b7078);box-shadow:0 40px 70px #000,inset 0 0 0 2px #bbc}
+.ps{position:relative;height:100%;border-radius:36px;overflow:auto;background:radial-gradient(circle at 30% 10%,#2c5a8a,#0b1626 70%);color:#fff;padding:48px 14px 14px;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.ps::before{content:"";position:sticky;display:block;top:0;margin:-36px auto 14px;width:92px;height:24px;background:#000;border-radius:14px}
+.clk{font:300 2.6rem Georgia,serif;text-align:center;margin-top:20px}
+.nt{background:rgba(255,255,255,.2);backdrop-filter:blur(10px);border-radius:16px;padding:12px;margin-top:30px;cursor:pointer}
+.bub{background:#e9eef2;color:#111;border-radius:18px 18px 18px 4px;padding:10px 12px;margin:10px 0}
+#envbg{position:fixed;inset:0;z-index:0;background:#02060a}#envbg svg{width:100%;height:100%;animation:kb 24s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.1) translate(-1%,-1%)}}
+.phs{position:absolute;inset:0}
+#envbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 20%,rgba(0,0,0,.75))}
+#ov{background:#02060a;backdrop-filter:none;padding:0}
+#ov .box{z-index:2;background:rgba(5,12,14,.72);backdrop-filter:blur(14px);margin:max(5vh,22px) auto;animation:zin .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes zin{from{opacity:0;transform:scale(1.15);filter:blur(8px)}}
+#ov[data-env=lab]{--edge:#b69cff;--glow:rgba(182,156,255,.3)}#ov[data-env=video]{--edge:#ff6b5e;--glow:rgba(255,107,94,.3)}#ov[data-env=work]{--edge:#6fb7ff;--glow:rgba(111,183,255,.3)}#ov[data-env=study]{--edge:#E7B85C;--glow:rgba(231,184,92,.25)}#ov[data-env=evid]{--edge:#ffd36b;--glow:rgba(255,211,107,.35)}
+@media(max-aspect-ratio:1/1){.lap{width:100vw;top:56%}.scr{aspect-ratio:auto;height:68vh}}
+@media(max-width:700px){#hud b{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== investigation select + immersive environments ===== */
+html,body{overflow:hidden}#app,#hud,#title,#cu{display:none!important}#ov{z-index:30!important}
+#sel{position:fixed;inset:0;z-index:6;overflow:auto;display:none;background:radial-gradient(ellipse at 50% 0,#14382d,#050d0a 70%)}#sel.on{display:block}
+.s-head{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;padding:10px 14px;background:linear-gradient(rgba(0,0,0,.9),transparent)}
+.s-head .brand{font:700 .78rem Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:#E7B85C;white-space:nowrap}
+#s-seg{display:flex;gap:4px;flex:1;max-width:320px}#s-seg i{flex:1;height:8px;background:#16261f;border-radius:2px;box-shadow:inset 0 0 0 1px #2b5646}#s-seg i.on{background:#E7B85C;box-shadow:0 0 10px #E7B85C}
+.s-btn{background:rgba(0,0,0,.55);color:#F3F0E8;border:1px solid rgba(231,184,92,.55);border-radius:8px;padding:6px 10px;font:700 .7rem "Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.s-wrap{max-width:1120px;margin:0 auto;padding:6px 16px 60px;text-align:center}
+.s-wrap h1{font-family:Georgia,serif;font-size:clamp(2.2rem,8vw,4.6rem);letter-spacing:.09em;text-transform:uppercase;margin:.2em 0;background:linear-gradient(180deg,#fff4cf,#E7B85C 55%,#a8761f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 14px #000)}
+.s-wrap .tg{font:700 .9rem "Courier New",monospace;letter-spacing:.22em;text-transform:uppercase;color:#8CCFE0;margin:0 0 6px}.s-wrap .sb{max-width:560px;margin:0 auto 22px;opacity:.9}
+.s-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;text-align:left}
+.s-tile{position:relative;height:210px;border:0;border-radius:14px;overflow:hidden;color:#fff;padding:0;cursor:pointer;background:var(--bgc);box-shadow:0 14px 30px rgba(0,0,0,.6);transition:transform .25s,box-shadow .25s}
+.s-tile:hover,.s-tile:focus-visible{transform:translateY(-6px) scale(1.02);box-shadow:0 22px 40px rgba(0,0,0,.7),0 0 30px var(--ac)}
+.s-tile .ti{position:absolute;right:-8px;top:-8px;width:140px;height:140px;opacity:.25;color:var(--ac)}.s-tile .ti svg{width:100%;height:100%}
+.s-tile .no{position:absolute;left:14px;top:12px;font:700 .75rem "Courier New",monospace;letter-spacing:.2em;color:var(--ac)}
+.s-tile .sta{position:absolute;left:14px;top:34px;font:700 .68rem "Courier New",monospace;letter-spacing:.14em;padding:2px 8px;border:1px solid var(--ac);color:var(--ac);border-radius:5px}
+.s-tile.done .sta{background:#1f7a3c;color:#fff;border-color:#5ad17a}
+.s-tile .tx{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.s-tile h3{margin:0 0 4px;font:700 1.15rem Georgia,serif}.s-tile p{margin:0;font-size:.82rem;opacity:.85;line-height:1.35}
+#env{position:fixed;inset:0;z-index:10;display:none;background:#04090a}#env.on{display:block}#env.iris{animation:irisE .9s cubic-bezier(.4,0,.2,1)}
+@keyframes irisE{from{clip-path:circle(0 at var(--cx) var(--cy))}to{clip-path:circle(150% at var(--cx) var(--cy))}}
+#esvg{position:absolute;inset:0;width:100%;height:100%;transition:transform 1s cubic-bezier(.65,0,.35,1),filter 1s}#esvg.zoom{transform:scale(3.6);filter:blur(3px) brightness(.5)}
+#env.photo .art{display:none}
+.zh{cursor:pointer}.zh .ring{fill:rgba(231,184,92,.08);stroke:#E7B85C;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:zr 2.2s infinite}
+@keyframes zr{50%{transform:scale(1.3);opacity:.3}}.zh:hover .ring,.zh:focus .ring{fill:rgba(231,184,92,.35)}.zh:hover .tg2,.zh:focus .tg2{filter:brightness(1.2) drop-shadow(0 0 8px #E7B85C)}
+.elt{font:700 22px Verdana,sans-serif;fill:#2b1c10;text-anchor:middle}.zp{animation:zk 1.6s infinite alternate}@keyframes zk{50%{opacity:.5}}
+.e-hud{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:linear-gradient(rgba(0,0,0,.85),transparent)}
+.e-hud .ttl{font:700 .8rem Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#E7B85C}
+.e-pill{font:700 .66rem "Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.3);color:#cdd}.e-pill.on{background:#E7B85C;color:#111;border-color:#E7B85C}.e-pill.dn{border-color:#5ad17a;color:#5ad17a}
+.e-bot{position:absolute;bottom:0;left:0;right:0;padding:34px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.e-bot .ob{flex:1;min-width:200px;font-size:.9rem}
+#ui{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(6,14,18,.8),rgba(2,5,7,.96))}#ui.on{display:grid;animation:uin .6s}@keyframes uin{from{opacity:0;transform:scale(1.2)}}
+.u-back{position:absolute;top:12px;left:14px;z-index:3;background:rgba(0,0,0,.6);color:#E7B85C;border:1px solid #E7B85C;border-radius:8px;padding:6px 14px;font:700 .75rem "Courier New",monospace;cursor:pointer}
+.u-dev{width:min(94vw,860px);max-height:calc(100vh - 80px);display:flex;flex-direction:column;border-radius:14px;overflow:hidden;box-shadow:0 40px 80px #000,0 0 60px rgba(111,183,255,.25);border:12px solid #0b0d10;margin-top:30px}
+.u-bar{display:flex;justify-content:space-between;padding:8px 14px;font:700 .72rem "Courier New",monospace;letter-spacing:.14em;background:rgba(0,0,0,.45)}
+.u-tabs{display:flex;gap:6px;padding:8px 12px 0;background:rgba(0,0,0,.3);overflow-x:auto}.u-tabs button{border:0;border-radius:8px 8px 0 0;padding:7px 14px;background:rgba(255,255,255,.1);color:inherit;font-size:.85rem;cursor:pointer}.u-tabs button.on{background:rgba(255,255,255,.28);font-weight:700}
+.u-body{overflow:auto;padding:12px 14px 16px}
+.u-pc{background:linear-gradient(#0d1f33,#07111d);color:#d7e7f7}.u-phone{width:min(88vw,400px);border-radius:44px;border:11px solid #0b0c0e;background:linear-gradient(#0f1c26,#070d12);color:#e0eef8;box-shadow:0 0 0 3px #59616a,0 40px 80px #000}
+.u-doc{background:#f4efe1;color:#2b2418;border:0;border-radius:4px;transform:rotate(-.6deg)}.u-doc .u-bar{background:#e2d9c0}.u-audio{background:linear-gradient(#1f1219,#120a10);color:#ffd8bd;border-color:#2a2028}.u-photo{background:linear-gradient(#0d1a24,#07101a);color:#d7ecf7}.u-board{background:#b8874f;color:#2b1e0e}
+.u-it{border:1px solid rgba(255,255,255,.18);border-left:4px solid #6fb7ff;border-radius:8px;padding:10px 12px;margin:10px 0;background:rgba(255,255,255,.06)}.u-doc .u-it{border-color:#c9bfa5;border-left-color:#b23a2b;background:#fffaf0}
+.u-it small{font:.72rem "Courier New",monospace;opacity:.75;display:block;margin-bottom:3px}.u-it b{display:block}
+.u-col{margin-top:8px;border:1px solid #E7B85C;background:rgba(231,184,92,.15);color:inherit;border-radius:8px;padding:5px 12px;font:700 .75rem "Courier New",monospace;cursor:pointer}.u-col.on{background:#2a8a45;border-color:#5ad17a;color:#fff}
+.u-wf{display:flex;align-items:center;gap:2px;height:34px;margin:6px 0}.u-wf i{width:3px;background:#ff9d5c;border-radius:2px}
+.u-tabs button.on{background:#E7B85C;color:#111}.e-pill.on{background:#E7B85C;color:#111}
+.s-btn:hover{background:#E7B85C;color:#111}.u-it .u-col{display:block}.u-audio .u-wf{height:46px}
+.e-hud .hb,.e-bot .hb{white-space:nowrap}#dcd:disabled{opacity:.4}
+.fpo{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;margin:7px 0;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.05);cursor:pointer}
+.fpo input{width:auto;margin:4px 0 0}.fpo em{display:block;font-style:normal;font-size:.85rem;opacity:.92;margin-top:4px}
+.fpo.ok{border-color:#5ad17a;background:rgba(60,170,90,.18)}.fpo.no{border-color:#ff7a66;background:rgba(220,80,60,.18)}.fpo.miss{border-color:#E7B85C;background:rgba(231,184,92,.14)}
+.fpo select{margin-top:6px;background:#0b1620;color:#fff;border:1px solid #6fb7ff;border-radius:6px;padding:5px;max-width:100%}
+.fpr{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid rgba(255,255,255,.15);border-radius:8px;margin:6px 0;background:rgba(255,255,255,.05)}
+.bdg{font:700 .6rem "Courier New",monospace;letter-spacing:.1em;padding:2px 6px;border-radius:4px;display:inline-block;margin-bottom:4px}.bdg.pu{background:#c0392b;color:#fff}.bdg.pr{background:#2a8a45;color:#fff}
+.fpv{display:flex;gap:8px;margin:6px 0}.fpv button{flex:1;padding:8px;border:1px solid #6fb7ff;background:transparent;color:inherit;border-radius:8px}.fpv button.on{background:#6fb7ff;color:#04121f}
+.fpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fpt{border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:0;background:#0a1620;color:inherit;overflow:hidden;text-align:left}.fpt svg{width:100%;display:block}.fpt small{display:block;padding:6px;font:.7rem "Courier New",monospace}
+.fpph{width:100%;border-radius:8px;border:1px solid #345;display:block}.zn{fill:transparent;stroke:#E7B85C;stroke-width:2;stroke-dasharray:4 3;cursor:pointer;animation:zk 1.4s infinite alternate}
+.bub{max-width:84%;padding:8px 11px;border-radius:14px;margin:6px 0;background:#1d3346}.bub.me{margin-left:auto;background:#2a6f9e}.bub small{display:block;opacity:.75;font-size:.68rem}
+.nd{cursor:pointer}.bd2 text{font-family:Verdana}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="bk"><feGaussianBlur stdDeviation="6"/></filter><filter id="bk2"><feGaussianBlur stdDeviation="22"/></filter><filter id="nz"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter></defs></svg>
+<div id="app" class="intro">
+<div id="cam"><div id="zm"><svg id="roomsvg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Detective office"><defs>
+<pattern id="r-wp" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#1d4a3b"/><path d="M0 0h2v40H0z" fill="#245a49"/><path d="M20 12l8 8-8 8-8-8z" fill="#1a4234"/></pattern>
+<pattern id="r-fl" width="80" height="22" patternUnits="userSpaceOnUse"><rect width="80" height="22" fill="#5a3d27"/><path d="M0 0h80M40 0v22" stroke="#3b2817" stroke-width="2"/></pattern>
+<pattern id="r-ck" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#b8874f"/><circle cx="2" cy="2" r="1" fill="#9a6e3c"/><circle cx="5" cy="5" r=".8" fill="#cf9e62"/></pattern>
+<linearGradient id="r-dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a3a"/><stop offset="1" stop-color="#6b4526"/></linearGradient><linearGradient id="r-sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a7aa8"/><stop offset="1" stop-color="#143a56"/></linearGradient><linearGradient id="r-br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d88f"/><stop offset="1" stop-color="#b98b2e"/></linearGradient><linearGradient id="r-ny" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07182b"/><stop offset="1" stop-color="#1f5a63"/></linearGradient><linearGradient id="r-mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9f5" stop-opacity=".35"/><stop offset="1" stop-color="#cfe9f5" stop-opacity="0"/></linearGradient>
+<radialGradient id="r-lg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+<radialGradient id="r-vg" cx=".5" cy=".5" r=".78"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs>
+<rect width="800" height="480" fill="url(#r-wp)"/><rect y="250" width="800" height="80" fill="#2f1f12"/><path d="M0 252h800" stroke="#7a5233" stroke-width="4"/><rect y="330" width="800" height="150" fill="url(#r-fl)"/><rect y="326" width="800" height="8" fill="#241709"/>
+<rect x="590" y="34" width="170" height="160" rx="6" fill="#2b1c10"/><rect x="598" y="42" width="154" height="144" fill="url(#r-ny)"/><circle cx="716" cy="76" r="14" fill="#f3f0e8"/><g fill="#06121c"><rect x="602" y="140" width="22" height="46"/><rect x="628" y="122" width="26" height="64"/><rect x="658" y="150" width="20" height="36"/><rect x="682" y="128" width="30" height="58"/><rect x="716" y="146" width="32" height="40"/></g><g fill="#E7B85C" opacity=".85"><rect x="633" y="130" width="4" height="5"/><rect x="643" y="142" width="4" height="5"/><rect x="690" y="136" width="4" height="5"/><rect x="700" y="150" width="4" height="5"/></g><path d="M675 42v144M598 114h154" stroke="#2b1c10" stroke-width="6"/><path d="M598 190h154l-60 230H520z" fill="url(#r-mb)" opacity=".5" pointer-events="none"/>
+<g class="hs" tabindex="0" role="button" aria-label="Bookshelf" data-o="shelf"><rect class="hl" x="16" y="30" width="178" height="294" rx="6"/><rect x="22" y="40" width="166" height="282" fill="#2b1c10" stroke="#5a3d27" stroke-width="5"/><path d="M27 122h156M27 214h156M27 300h156" stroke="#6b4a2f" stroke-width="7"/><rect x="34" y="72" width="16" height="48" fill="#E7B85C"/><rect x="54" y="80" width="14" height="40" fill="#8CCFE0"/><rect x="72" y="70" width="18" height="50" fill="#c0392b"/><rect x="94" y="76" width="14" height="44" fill="#F3F0E8"/><rect x="112" y="72" width="18" height="48" fill="#5aa87a"/><rect x="140" y="80" width="16" height="40" fill="#E7B85C" transform="rotate(12 148 120)"/><rect x="34" y="164" width="20" height="48" fill="#8CCFE0"/><rect x="58" y="170" width="14" height="42" fill="#c0392b"/><rect x="76" y="162" width="18" height="50" fill="#E7B85C"/><rect x="120" y="170" width="40" height="42" fill="#F3F0E8"/><circle cx="70" cy="262" r="24" fill="#2f6f8f" stroke="#E7B85C" stroke-width="3"/><path d="M70 238v48M46 262h48" stroke="#E7B85C" stroke-opacity=".5"/><rect x="120" y="244" width="50" height="54" fill="#8a6a3d"/><g class="np"><rect x="68.0" y="330" width="74" height="26" rx="6" fill="url(#r-br)" stroke="#7a5a22"/><text class="lt" x="105" y="349">Books</text></g></g>
+<g class="hs" tabindex="0" role="button" aria-label="Evidence board" data-o="board"><rect class="hl" x="222" y="24" width="338" height="214" rx="6"/><rect x="230" y="32" width="322" height="200" fill="url(#r-ck)" stroke="#4a2f17" stroke-width="9" rx="3"/>
+<g transform="rotate(-4 285 82)"><rect x="250" y="52" width="72" height="62" fill="#f8f5ec"/><rect x="255" y="57" width="62" height="42" fill="#3a6f8c"/><rect x="262" y="66" width="12" height="24" fill="#c9c1a8"/><path d="M255 90q8-8 16 0t16 0t16 0v9h-48z" fill="#8CCFE0"/></g>
+<g transform="rotate(3 380 80)"><rect x="344" y="48" width="78" height="64" fill="#f8f5ec"/><rect x="349" y="53" width="68" height="44" fill="#102A23"/><path d="M372 63l16 12-16 12z" fill="#E7B85C"/></g>
+<g transform="rotate(-2 480 87)"><rect x="444" y="56" width="72" height="62" fill="#f8f5ec"/><rect x="449" y="61" width="62" height="42" fill="#1c2f48"/><path d="M456 82h2m6-10v20m6-14v8m6-12v16m6-10v4m6-8v12" stroke="#ff9d5c" stroke-width="3"/></g>
+<g transform="rotate(3 330 170)"><rect x="290" y="140" width="80" height="60" fill="#fdf3c9"/><path d="M298 156h58M298 168h46M298 180h52" stroke="#a89b6a" stroke-width="2"/></g><g transform="rotate(-3 455 167)"><rect x="410" y="138" width="90" height="58" fill="#ffd1d1"/><text x="455" y="177" text-anchor="middle" font-size="30" fill="#c0392b" font-family="Georgia">?</text></g>
+<path class="thread" d="M285 56 380 52 480 60 455 142 330 144 285 56M380 52 330 144" stroke="#d9503f" stroke-width="2.5" fill="none"/><g fill="#d9503f"><circle cx="285" cy="56" r="5"/><circle cx="380" cy="52" r="5"/><circle cx="480" cy="60" r="5"/><circle cx="455" cy="142" r="5"/><circle cx="330" cy="144" r="5"/></g><g class="np"><rect x="309.0" y="240" width="164" height="26" rx="6" fill="url(#r-br)" stroke="#7a5a22"/><text class="lt" x="391" y="259">Evidence board</text></g></g>
+<ellipse cx="400" cy="450" rx="330" ry="22" fill="#000" opacity=".3"/><rect x="86" y="358" width="22" height="122" fill="#4d3219"/><rect x="692" y="358" width="22" height="122" fill="#4d3219"/><rect x="104" y="356" width="592" height="100" fill="#5c3b1f"/><rect x="56" y="328" width="688" height="32" rx="4" fill="url(#r-dk)"/><path d="M56 332h688" stroke="#d4a96a" stroke-opacity=".6" stroke-width="2"/>
+<g pointer-events="none"><path d="M82 328v-34l22-46" stroke="#b98b2e" stroke-width="5" fill="none"/><path d="M92 236l34 12-8 22-34-12z" fill="#173C30" stroke="#E7B85C" stroke-width="2"/><ellipse cx="82" cy="328" rx="18" ry="5" fill="#b98b2e"/><circle class="fl" cx="112" cy="280" r="120" fill="url(#r-lg)"/></g>
+<g class="hs" tabindex="0" role="button" aria-label="Evidence folder" data-o="folder"><rect class="hl" x="104" y="286" width="140" height="76" rx="6"/><path d="M114 346V300h42l10 10h70v36z" fill="#d9b574"/><path d="M114 346V316h122v30z" fill="#e6c88a"/><rect x="146" y="322" width="70" height="14" fill="#f6f1e3"/><text x="181" y="333" text-anchor="middle" font-size="9" font-family="Courier New" fill="#c0392b" font-weight="700">CONFIDENTIAL</text><g class="np"><rect x="119.0" y="362" width="114" height="26" rx="6" fill="url(#r-br)" stroke="#7a5a22"/><text class="lt" x="176" y="381">Case file</text></g></g>
+<g class="hs" tabindex="0" role="button" aria-label="Computer" data-o="pc"><rect class="hl" x="266" y="232" width="178" height="134" rx="6"/><rect x="276" y="240" width="158" height="94" rx="6" fill="#0d1b26" stroke="#2c3e4c" stroke-width="4"/><rect x="284" y="248" width="142" height="78" fill="url(#r-sc)"/><rect x="284" y="248" width="142" height="10" fill="#0e2a40"/><g fill="#cfe9f5" opacity=".8"><rect x="290" y="264" width="52" height="5"/><rect x="290" y="274" width="38" height="5"/><rect x="290" y="284" width="60" height="5"/></g><rect x="360" y="264" width="58" height="44" fill="#8CCFE0" opacity=".55"/><path d="M344 334h22l4 14h-30z" fill="#394b57"/><rect x="322" y="346" width="66" height="6" rx="3" fill="#2c3a44"/><g class="np"><rect x="303.0" y="362" width="104" height="26" rx="6" fill="url(#r-br)" stroke="#7a5a22"/><text class="lt" x="355" y="381">Computer</text></g></g>
+<g class="hs" tabindex="0" role="button" aria-label="Phone" data-o="phone"><rect class="hl" x="468" y="282" width="76" height="76" rx="6"/><rect x="486" y="292" width="40" height="64" rx="7" fill="#0b1118" stroke="#9fb4c0" stroke-width="3"/><rect x="491" y="300" width="30" height="46" rx="3" fill="#143a56"/><rect x="494" y="306" width="20" height="9" rx="3" fill="#8CCFE0"/><rect x="498" y="319" width="20" height="9" rx="3" fill="#E7B85C"/><circle class="pulse" cx="523" cy="298" r="5" fill="#d9503f"/><g class="np"><rect x="469.0" y="362" width="74" height="26" rx="6" fill="url(#r-br)" stroke="#7a5a22"/><text class="lt" x="506" y="381">Phone</text></g></g>
+<g class="hs" tabindex="0" role="button" aria-label="Tablet" data-o="tab"><rect class="hl" x="558" y="286" width="112" height="72" rx="6"/><rect x="566" y="296" width="96" height="56" rx="6" fill="#0b1118" stroke="#9fb4c0" stroke-width="3" transform="skewX(-5)"/><rect x="572" y="302" width="84" height="44" fill="#143a56" transform="skewX(-5)"/><g fill="#E7B85C" transform="skewX(-5)"><rect x="580" y="328" width="8" height="14"/><rect x="594" y="318" width="8" height="24"/><rect x="608" y="324" width="8" height="18"/><rect x="622" y="310" width="8" height="32"/></g><g class="np"><rect x="573.0" y="362" width="84" height="26" rx="6" fill="url(#r-br)" stroke="#7a5a22"/><text class="lt" x="615" y="381">Tablet</text></g></g>
+<g class="hs" tabindex="0" role="button" aria-label="Magnifying glass" data-o="lens"><rect class="hl" x="678" y="268" width="88" height="90" rx="6"/><circle cx="715" cy="303" r="24" fill="#8CCFE0" fill-opacity=".28" stroke="url(#r-br)" stroke-width="6"/><path d="M702 292a16 16 0 0114-8" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/><path d="M733 321l24 24" stroke="#5a3d27" stroke-width="9" stroke-linecap="round"/><g class="np"><rect x="690.0" y="362" width="64" height="26" rx="6" fill="url(#r-br)" stroke="#7a5a22"/><text class="lt" x="722" y="381">Lens</text></g></g>
+<g class="hs" tabindex="0" role="button" aria-label="Locked drawer" data-o="drawer"><rect class="hl" x="318" y="396" width="164" height="78" rx="6"/><rect x="326" y="402" width="148" height="64" rx="3" fill="#7a5233" stroke="#3b2817" stroke-width="4"/><rect x="330" y="406" width="140" height="56" fill="none" stroke="#9a6e3c" stroke-width="2"/><text x="400" y="424" text-anchor="middle" font-size="12" font-family="Courier New" font-weight="700" fill="#f6d88f">LOCKED DRAWER</text><rect x="392" y="436" width="16" height="16" rx="2" fill="url(#r-br)"/><circle cx="400" cy="443" r="2.5" fill="#2b1c10"/></g>
+<g fill="#ffe7a8" opacity=".6" pointer-events="none"><circle class="dust" cx="140" cy="200" r="1.6"/><circle class="dust" cx="300" cy="260" r="1.4" style="animation-delay:-3s"/><circle class="dust" cx="520" cy="220" r="1.8" style="animation-delay:-5s"/><circle class="dust" cx="640" cy="300" r="1.5" style="animation-delay:-2s"/></g>
+<rect width="800" height="480" fill="url(#r-vg)" pointer-events="none"/></svg></div></div>
+<div id="hud"><b>THE AI INVESTIGATION</b><div class="hc"><span class="seg" id="seg"></span> <span id="evn"></span></div><div><button class="hb" onclick="archive()">Cases</button> <button class="hb" onclick="evBoard(cl,-1)">Board</button> <button class="hb" onclick="menu()">Menu</button></div></div>
+<button class="pan l" aria-label="Look left" onclick="pan(-1)">‹</button><button class="pan r" aria-label="Look right" onclick="pan(1)">›</button>
+<div id="title"><div class="tc"><div class="stamp">CASE FILE · OAKFIELD SCHOOL</div><h1>The AI Investigation</h1><p class="sub">An interactive journey into the risks of Artificial Intelligence.</p><p class="tag">Think. Question. Investigate. Discover.</p><button class="b" id="go">Enter the investigation</button></div></div>
+</div>
+<div id="cu" class="scn"></div>
+<div id="ov" role="dialog" aria-modal="true"><div id="envbg" aria-hidden="true" inert></div><div class="box"><button class="x" onclick="cl()">Close ✕</button><div id="bd"></div></div></div>
+<div id="sel"></div><div id="env"></div><div id="ui"></div>
+<script>
+const $=s=>document.getElementById(s);
+const ICO=['<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>','<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/>','<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>','<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.5"/>','<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>','<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3 11v2h6v-2a6 6 0 00-3-11z"/>','<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4M21 12v3"/>'];
+const ico=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[i]}</svg>`;
+const K='aiInvestigationV1';
+let S={done:{},ev:{},name:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const go=id=>$(id).scrollIntoView({behavior:'smooth'});
+const cl0=()=>{$('ov').classList.remove('on');if(!$('cu').classList.contains('on'))unzoom()};
+function cl(){cl0();if(ENDED){ENDED=false;leave()}}
+let CUR={e:'case',l:'CASE FILE'},lastEnv='';const ENV=[['lab','AI LAB'],['media','MEDIA ANALYSIS STUDIO'],['video','VIDEO ANALYSIS SUITE'],['voice','AUDIO STUDIO'],['work','COMPUTER WORKSPACE'],['lab','DATA LAB'],['sec','SECURITY OPERATIONS'],['study','THE STUDY'],['evid','EVIDENCE ROOM']];
+const ROOMH=$('roomsvg').outerHTML;
+const rnd=i=>{const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)};
+const sv=b=>`<svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice">${b}</svg>`;
+const bokeh=c=>Array.from({length:10},(_,i)=>`<circle cx="${rnd(i)*800}" cy="${rnd(i+9)*300+20}" r="${14+rnd(i+3)*26}" fill="${c}" opacity=".13" filter="url(#bk)"/>`).join('');
+const SC={
+media:()=>sv(`<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06121d"/><stop offset="1" stop-color="#10324a"/></linearGradient></defs><rect width="800" height="480" fill="url(#a)"/>`+[0,1,2].map(i=>`<rect x="${60+i*240}" y="50" width="220" height="140" rx="6" fill="#0a1c2a" stroke="#27465f" stroke-width="6"/><rect x="${70+i*240}" y="60" width="200" height="120" fill="hsl(${200+i*25},45%,${30+i*6}%)" opacity=".85"/><rect x="${90+i*240}" y="80" width="70" height="50" fill="#e7eef2" opacity=".55"/>`).join('')+`<path d="M120 330h560l60 150H60z" fill="#d8eaf5" opacity=".18"/>`+[0,1,2,3].map(i=>`<rect x="${170+i*120}" y="${350+i%2*20}" width="90" height="60" fill="#f1f5f7" opacity=".5" transform="rotate(${i*5-6} ${215+i*120} 380)"/>`).join('')+bokeh('#8CCFE0')),
+video:()=>sv(`<rect width="800" height="480" fill="#05080c"/>`+Array.from({length:6},(_,i)=>{const x=40+(i%3)*250,y=40+Math.floor(i/3)*150;return `<rect x="${x}" y="${y}" width="230" height="135" fill="#0b1a1c" stroke="#2c3b40" stroke-width="5"/><rect x="${x+6}" y="${y+6}" width="218" height="123" fill="hsl(${170+i*8},35%,${14+i*2}%)"/><rect x="${x+6}" y="${y+6}" width="218" height="123" filter="url(#nz)" opacity=".35"/><circle class="pulse" cx="${x+20}" cy="${y+20}" r="5" fill="#ff3b30"/>`}).join('')+`<rect y="370" width="800" height="110" fill="#0a0f14"/>`+Array.from({length:14},(_,i)=>`<rect x="${20+i*54}" y="${385+(i%3)*22}" width="${40+rnd(i)*30}" height="16" rx="3" fill="hsl(${i*26},55%,45%)" opacity=".8"/>`).join('')+`<path d="M420 372v108" stroke="#ff3b30" stroke-width="3"/>`),
+voice:()=>sv(`<defs><pattern id="fm" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#1a1416"/><path d="M0 20L20 0L40 20L20 40Z" fill="#2a2024"/></pattern><radialGradient id="vl"><stop offset="0" stop-color="#ff9d5c" stop-opacity=".45"/><stop offset="1" stop-color="#ff9d5c" stop-opacity="0"/></radialGradient></defs><rect width="800" height="480" fill="url(#fm)"/><rect width="800" height="480" fill="url(#vl)"/><rect x="600" y="30" width="150" height="46" rx="8" fill="#5a0e0e" stroke="#ff3b30" stroke-width="3"/><text x="675" y="62" text-anchor="middle" font-family="Verdana" font-weight="700" font-size="24" fill="#ff5a4d">ON AIR</text><path d="M120 480V300L250 190" stroke="#2c2c30" stroke-width="10" fill="none"/><ellipse cx="270" cy="180" rx="34" ry="46" fill="#1c1c20" stroke="#6b6b73" stroke-width="3"/><circle cx="270" cy="180" r="22" fill="none" stroke="#9a9aa4" stroke-width="2" opacity=".6"/><rect y="390" width="800" height="90" fill="#0d0b0c"/>`+Array.from({length:16},(_,i)=>`<rect x="${40+i*46}" y="405" width="10" height="60" fill="#262226"/><rect x="${36+i*46}" y="${415+rnd(i)*30}" width="18" height="10" rx="2" fill="#e8e0d0"/>`).join('')),
+work:()=>sv(`<defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1c30"/><stop offset="1" stop-color="#1b3a5a"/></linearGradient></defs><rect width="800" height="480" fill="url(#wl)"/><rect x="570" y="30" width="190" height="170" fill="#0b1830" stroke="#2c3e50" stroke-width="8"/><circle cx="700" cy="80" r="16" fill="#f3f0e8"/><rect x="170" y="110" width="420" height="260" rx="10" fill="#0b0f14" stroke="#2b3138" stroke-width="10"/><rect x="184" y="124" width="392" height="232" fill="#17406a"/><rect x="200" y="140" width="240" height="14" fill="#cfe6ff" opacity=".7"/><rect x="200" y="166" width="180" height="10" fill="#cfe6ff" opacity=".4"/><rect x="200" y="186" width="300" height="10" fill="#cfe6ff" opacity=".4"/><rect x="200" y="216" width="120" height="70" fill="#8CCFE0" opacity=".5"/><rect x="360" y="370" width="100" height="26" fill="#2b3138"/><rect y="396" width="800" height="84" fill="#2a1d12"/><circle cx="110" cy="250" r="120" fill="#ffd98a" opacity=".16" filter="url(#bk2)"/><path d="M90 396v-90l40-50" stroke="#b98b2e" stroke-width="6" fill="none"/>`+bokeh('#6fb7ff')),
+sec:()=>sv(`<rect width="800" height="480" fill="#02080d"/>`+Array.from({length:6},(_,i)=>`<rect x="${20+i*130}" y="30" width="110" height="400" fill="#0a131b" stroke="#1c2d3b" stroke-width="4"/>`+Array.from({length:14},(_,j)=>`<rect x="${30+i*130}" y="${44+j*27}" width="90" height="20" fill="#0f1c27"/><circle cx="${40+i*130}" cy="${54+j*27}" r="3" fill="${rnd(i*14+j)>.5?'#5be08a':'#4aa3ff'}" opacity="${.5+rnd(i+j)*.5}"/>`).join('')).join('')+`<circle cx="400" cy="230" r="150" fill="#2fa8ff" opacity=".18" filter="url(#bk2)"/><rect x="350" y="230" width="100" height="80" rx="8" fill="none" stroke="#7fd0ff" stroke-width="5"/><path d="M370 230v-30a30 30 0 0160 0v30" fill="none" stroke="#7fd0ff" stroke-width="5"/>`),
+lab:()=>sv(`<rect width="800" height="480" fill="#0a0820"/>`+(()=>{const N=Array.from({length:22},(_,i)=>[100+(i%6)*120+rnd(i)*30,70+Math.floor(i/6)*95+rnd(i+5)*30]);return N.map((a,i)=>N.slice(i+1,i+4).map(b=>`<path d="M${a} L${b}" stroke="#b69cff" stroke-opacity=".35"/>`).join('')).join('')+N.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="6" fill="#c9b8ff"/><circle cx="${a[0]}" cy="${a[1]}" r="16" fill="#b69cff" opacity=".25" filter="url(#bk)"/>`).join('')})()),
+evid:()=>sv(`<rect width="800" height="480" fill="#2a1b10"/><rect width="800" height="480" filter="url(#nz)" opacity=".12"/>`+(()=>{const P=Array.from({length:16},(_,i)=>[60+(i%4)*200+rnd(i)*40,50+Math.floor(i/4)*105+rnd(i+7)*20]);return `<path d="M${P.map(p=>p.join(',')).join(' L')}" stroke="#d9503f" stroke-width="2" fill="none" opacity=".8"/>`+P.map((p,i)=>`<g transform="rotate(${(rnd(i)-.5)*10} ${p[0]} ${p[1]})"><rect x="${p[0]-35}" y="${p[1]-28}" width="70" height="56" fill="${i%3?'#f1ead8':'#fdf3c9'}"/><rect x="${p[0]-30}" y="${p[1]-23}" width="60" height="34" fill="hsl(${i*40},25%,35%)"/><circle cx="${p[0]}" cy="${p[1]-28}" r="4" fill="#d9503f"/></g>`).join('')})()+`<circle cx="400" cy="220" r="320" fill="#ffd98a" opacity=".14" filter="url(#bk2)"/>`)};
+const SCM={lab:'lab',media:'media',video:'video',voice:'voice',work:'work',sec:'sec',evid:'evid',vault:'evid',pc:'work'};
+function envScene(e){const m=SCM[e]||'room';return (SC[m]?SC[m]():ROOMH)+`<div class="phs" style="background:url(assets/env-${m}.jpg) center/cover"></div>`}
+const show=h=>{if(lastEnv!==CUR.e){lastEnv=CUR.e;$('envbg').innerHTML=envScene(CUR.e)}$('bd').innerHTML=h;$('ov').dataset.env=CUR.e;$('bd').parentNode.dataset.lab=CUR.l;$('ov').classList.add('on');$('ov').scrollTop=0};
+const T=(q,o,a,w)=>({q,o,a,w});
+const TF=(q,a,w)=>T(q,['True','False'],a?0:1,w);
+
+const LV=[
+{t:'Meet Artificial Intelligence',i:'🤖',d:'What AI is, where it lives, and what it cannot do.',
+intro:'AI is computer software that learns patterns from lots of examples, called <b>data</b>. It can recognise speech, suggest videos or write text. It does not think or feel like a person.',
+qs:[T('Which of these uses AI?',['A calculator adding 2 + 2','A voice assistant that understands your speech','A light switch'],1,'Voice assistants learn patterns from huge numbers of speech examples. A calculator just follows fixed rules.'),
+{q:'AI learns from lots of examples. Type the word for the information used to teach it (hint: 4 letters).',ty:['data'],w:'Yes, data. The more good examples an AI learns from, the better it usually performs. Poor data can teach it poor habits.'},
+TF('AI always gives correct answers.',false,'AI can make mistakes, sometimes big ones. It finds patterns but does not truly understand the world.'),
+T('Which is a real limit of AI?',['It never needs electricity','It can sound sure even when it is wrong','It can only work on Mondays'],1,'AI can sound very confident while being wrong. That is why we check important facts.')]},
+{t:'The Picture Investigation',i:'🖼️',d:'Real photo or AI picture? Why looks can fool us.',
+intro:'AI can now make pictures that look like real photographs. Some have odd details, but many have none. <b>Looking closely is not enough</b> to be sure. Check where a picture came from.',
+qs:[TF('If a picture looks perfectly real, that proves it is real.',false,'Realistic AI pictures can look flawless. Looking cannot prove it. Check the original source.'),
+T('You see a shocking photo online. Best first step?',['Count the fingers and decide','Find the original source and see if reliable sources confirm it','Share it fast so friends know'],1,'Checking the source and for reliable confirmation works better than guessing from looks.')]},
+{t:'The Video Mystery',i:'🎬',d:'Deepfakes and how to check a video before you share.',
+intro:'A <b>deepfake</b> is a video where AI changes a face or voice so someone seems to say or do something they never did. Real videos can also be cut or shared with false labels.',
+qs:[T('An unknown account posts a video of a famous person saying something shocking. What do you do?',['Share it right away','Pause, look for the original and trusted reports','Comment angrily'],1,'Fake videos spread fast when people share before checking. Pause first.'),
+TF('A video can mislead even without AI, for example by cutting out context.',true,'Edited or mislabelled real clips can mislead too. Always ask: where and when was this filmed?')]},
+{t:'Whose Voice Is It?',i:'🎙️',d:'Voice cloning and suspicious voice messages.',
+intro:'AI can copy a voice from a short recording. A scammer could send a message that sounds like someone you know. A voice alone is not proof of who is speaking.',
+qs:[T('A voice message sounds like your cousin and asks you to send secret codes fast. What now?',['Send them','Contact your cousin on a number you already know, and tell a trusted adult','Reply with your address'],1,'Check using a trusted way you already have. Real family will understand.'),
+TF('A secret family code word can help check who is really calling.',true,'A word only your family knows is hard for a stranger to guess.')]},
+{t:'The Scam Investigation',i:'📧',d:'Spot fake messages and know what to do.',
+intro:'AI can help scammers write neat, convincing messages with no spelling mistakes. Watch for <b>pressure</b>, <b>prizes</b>, and requests for <b>personal details or codes</b>.',
+qs:[T('"You WON! Click in 10 minutes or lose your prize!" Which clue is most suspicious?',['It mentions a prize','It pushes you to hurry','It has a smiley'],1,'Rushing you stops you thinking. Scams often use time pressure.'),
+T('You get a message like that. What should you do?',['Click to see','Do not click, show a trusted adult, then delete or report','Forward it to everyone'],1,'Do not click. Tell a trusted adult.')]},
+{t:'Can AI Be Wrong?',i:'❓',d:'Mistakes, misinformation and fact-checking.',
+intro:'<b>Misinformation</b> is false information. AI can produce it by mistake and still sound sure. For anything important, check a trusted source.',
+qs:[TF('If an AI sounds confident, it must be right.',false,'Confident wording is not proof. AI can invent details that sound believable.'),
+T('An AI says you can see the Great Wall of China from the Moon with the naked eye. How do you check?',['Trust it','Look in a trusted encyclopedia or space agency website','Ask the AI again'],1,'Astronauts say it is not visible that way. Trusted sources beat repeated asking.')]},
+{t:'Think Beyond AI',i:'💡',d:'Your own ideas matter. When to use your own judgement.',
+intro:'AI can help, but if we let it do all our thinking our own skills can get weaker. Human creativity, feelings and judgement matter.',
+qs:[T('You must write a poem about your pet. What is a good approach?',['Ask AI to write it all','Try your own ideas first, then maybe compare','Copy a poem online'],1,'Trying first builds your skills and gives you something original.'),
+TF('Deciding if something is kind or fair is a job for your own judgement.',true,'AI does not feel or share your values. You decide what is right.')]},
+{t:'The Final Investigation',i:'🏆',d:'Use everything you learned to close the case.',
+intro:'Time to close the case. Use evidence, not guesses. Answer all five to earn your certificate.',
+qs:[T('A photo looks real. What is the strongest evidence it is real?',['It looks sharp','Trusted reports and the original source confirm it','It has many likes'],1,'Confirmation from the original source is stronger than looks or likes.'),
+TF('You can always spot a deepfake by eye.',false,'Good fakes can fool people. Verify before believing or sharing.'),
+T('A message that sounds like your friend asks for a password. You...',['Give it','Check with your friend another way and tell an adult','Ignore the adult'],1,'Voices and messages can be faked. Never share passwords.'),
+{q:'To check an AI answer you ___ it. Type the 5-letter word (hint: starts with c).',ty:['check'],w:'Right: check it. Compare with trusted sources.'},
+T('Which choice shows responsible AI use?',['Let AI do all homework','Use AI as a helper, think for yourself, and check facts','Believe everything it says'],1,'AI is a tool. You stay in charge.')]}
+];
+
+/* ---------- Reusable activity pieces ---------- */
+function hunt(head,intro,parts,next,msg){
+show(`<h2>${head}</h2><p>${intro}</p><div class="note" id="hm">${parts.map((p,i)=>`<span class="hp" data-i="${i}" tabindex="0" role="button" aria-pressed="false">${p.t||p}</span>`).join(' ')}</div><button class="b" id="hc">Check my clues</button><div id="hr"></div>`);
+const sp=[...document.querySelectorAll('.hp')];
+sp.forEach(s=>{const t=()=>{s.classList.toggle('sel');s.setAttribute('aria-pressed',s.classList.contains('sel'))};s.onclick=t;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+$('hc').onclick=()=>{$('hc').disabled=true;let found=0,tot=0,h='';
+sp.forEach((s,i)=>{const p=parts[i],sel=s.classList.contains('sel');s.classList.remove('sel');
+if(p.w){tot++;if(sel)found++;s.classList.add(sel?'good':'miss');h+=`<div class="note">${sel?'✔ Found':'✘ Missed'}: <b>${p.t}</b><br>${p.w}</div>`}});
+$('hr').innerHTML=`<div class="fb"><b>You found ${found} of ${tot} clues.</b> ${msg||'Remember: one clue does not prove a scam, but several together are a strong warning.'}</div>${h}<button class="b" id="hn">Continue</button>`;
+$('hn').onclick=next;$('hn').focus()}}
+function multi(head,intro,opts,next){
+show(`<h2>${head}</h2><p>${intro}</p>`+opts.map((o,i)=>`<label class="note" style="display:block"><input type="checkbox" style="width:auto;margin-right:8px" data-m="${i}">${o[0]}</label>`).join('')+`<button class="b" id="mc">Check my plan</button><div id="mr"></div>`);
+$('mc').onclick=()=>{$('mc').disabled=true;let g=0,h='';
+document.querySelectorAll('[data-m]').forEach(c=>{const o=opts[+c.dataset.m],ok=c.checked===o[1];if(ok)g++;c.disabled=true;h+=`<div class="note">${ok?'✔':'✘'} <b>${o[0]}</b><br>${o[2]}</div>`});
+$('mr').innerHTML=`<div class="fb"><b>${g} of ${opts.length} choices right.</b></div>${h}<button class="b" id="mn">Continue</button>`;$('mn').onclick=next;$('mn').focus()}}
+
+/* ---------- Level 3: video investigation ---------- */
+LV[2].act=function(next){
+const R=[['Who posted it?','The account "NewsNow_4U" is 2 days old and has only this one video. There is no name and no contact details.'],['Find the original','No original recording can be found. The mayor\'s official page has no video like this.'],['Check trusted sources','The school website and local radio say nothing about a closure. No reliable source reports it.'],['Watch closely','The mouth looks a little odd. But careful: this proves nothing. Real videos can look odd, and good fakes can look perfect.']];
+let used={};
+show(`<h2>🎬 Video investigation</h2><svg viewBox="0 0 320 150" role="img" aria-label="Cartoon of a man speaking in a video" style="border-radius:10px"><rect width="320" height="150" fill="#102A23"/><circle cx="160" cy="62" r="28" fill="#e7c9a5"/><rect x="122" y="92" width="76" height="58" rx="14" fill="#173C30"/><path d="M148 74q12 9 24 0" stroke="#7a3b2e" stroke-width="3" fill="none"/><circle cx="150" cy="56" r="3"/><circle cx="170" cy="56" r="3"/><rect x="10" y="10" width="60" height="20" rx="10" fill="#c0392b"/><text x="40" y="25" font-size="12" text-anchor="middle" fill="#fff" font-family="Verdana">LIVE</text></svg><div class="note"><b>Fictional video:</b> "Mayor Pine" says, "School is closed tomorrow! Share this with everyone now!"</div><p>Use the tools to investigate. Open all four.</p><div class="tools">${R.map((r,i)=>`<button class="opt" data-t="${i}">${r[0]}</button>`).join('')}</div><div id="tr"></div><div id="td"></div>`);
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;used[i]=1;b.classList.add('used');
+$('tr').innerHTML=`<div class="fb"><b>${R[i][0]}</b> ${R[i][1]}</div>`;
+if(Object.keys(used).length===4&&!$('td').innerHTML){$('td').innerHTML='<h3>Your decision</h3>';quizInline($('td'),T('What do you do with this video?',['Share it so everyone knows','Do not share. Check the official school website or ask a teacher first','Comment that it is definitely a deepfake'],1,'You have no source and no trusted confirmation, so do not share. You also cannot say it is a deepfake just from looks. Ask the official source.'),null);
+$('td').insertAdjacentHTML('beforeend','<button class="b" id="vn">Continue</button>');$('vn').onclick=next}})};
+
+/* ---------- Level 4: fictional voice message ---------- */
+const VT=[`Hi, it's Sam!`,{t:`I'm on a new number.`,w:`A sudden "new number" is a common trick. Scammers pretend to be someone you know.`},{t:`I need your help quickly.`,w:`Hurrying you stops you from checking.`},{t:`Buy gift cards and send me the codes.`,w:`Gift card codes work like cash and are hard to trace. Real friends rarely ask for them.`},{t:`Don't tell anyone, okay?`,w:`Secrecy stops trusted adults from helping you spot the trick.`}];
+LV[3].act=function(next){
+show(`<h2>🎙️ Voice message</h2><div class="note">📱 <b>New voice message (fictional)</b> from an unknown number.</div><button class="b" id="pl">▶ Play message</button> <button class="b ghost" style="color:var(--g)" id="ro">Read it instead</button><div class="note" id="vt" style="display:none">${VT.map(p=>p.t||p).join(' ')}</div><p class="fb">Your device reads this aloud in its own computer voice. It is <b>not</b> a real cloned voice. A cloned voice could sound exactly like someone you know, so a familiar voice is never proof.</p><button class="b" id="gi">Investigate the message</button>`);
+const say=()=>{$('vt').style.display='block'};
+$('pl').onclick=()=>{say();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(VT.map(p=>p.t||p).join(' '));u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
+$('ro').onclick=say;
+$('gi').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}
+hunt('Find the warning signs','Tap the parts that make you suspicious, then check.',VT,()=>
+multi('Make your safety plan','Tick every step that is a GOOD idea.',[
+['Call Sam on the number you already have',true,'Checking in a way you already trust is the best test.'],
+['Ask a question only the real Sam could answer',true,'A cloned voice cannot know private details. Use a family code word if you have one.'],
+['Tell a trusted adult',true,'Adults can help you check and report it.'],
+['Send the codes in case it is real',false,'Never act first. Check first.'],
+['Reply with your address to prove who you are',false,'Never share personal details with an unknown number.'],
+['Keep it secret, like the message says',false,'Secrecy is a warning sign. Always tell a trusted adult.']],next))}};
+
+/* ---------- Level 5: suspicious messages ---------- */
+LV[4].act=function(next){
+hunt('📧 Suspicious message','Tap every warning sign in this fictional message, then check.',[`Dear lucky winner!`,{t:`You have been selected for a FREE gaming console.`,w:`If it sounds too good to be true, it probably is. You cannot win a contest you never entered.`},{t:`Act now, only 10 minutes left!`,w:`Pressure to hurry is a classic scam trick.`},{t:`Click this link and enter your parents' card number to claim.`,w:`Never click unknown links or give card or private details.`},{t:`Do not tell anyone.`,w:`Scammers want secrecy so no adult can step in.`}],
+()=>quiz([
+T(`Message: "Ms. Byrne: Reminder, tour permission slips are due Friday. Sent through the official school app." Is it suspicious?`,['Suspicious','Looks OK'],1,'This one looks OK: you expect it, you know the sender, it uses the official app, and nothing pushes you to hurry or share private details. If you are ever unsure, ask your teacher.'),
+T(`Message: "Your streaming account will be deleted in 1 hour unless you verify your password at this link." Is it suspicious?`,['Suspicious','Looks OK'],0,'Suspicious: a threat, a rush, a link and a request for your password. Real companies do not ask for passwords this way. Open the real app yourself instead.'),
+T(`Message: "Hey, it's your cousin Alex on a new number. I am stuck. Send gift card codes and keep it secret." Is it suspicious?`,['Suspicious','Looks OK'],0,'Suspicious: new number, urgent money request and secrecy. Check using a number you already have.'),
+T(`Message: "Your library book is due Monday. Town Library." You signed up for these reminders in the library app. Is it suspicious?`,['Suspicious','Looks OK'],1,'It looks OK: expected, no link demanding details, no rush. Not every message is a scam. Learning to tell the difference is the skill.')
+],next))};
+
+/* ---------- Level 5 extra: THE SUSPICIOUS MESSAGE (4 cases) ----------
+Runs after the existing clue hunt and quiz. Edit the cases below if you want to change them. */
+const SCASES=[
+{t:'The Unexpected Prize',m:`You have been selected to receive a €500 shopping voucher! Claim your reward now. You must respond within 10 minutes or your prize will be given to someone else.`,q:'What makes this message suspicious?',
+o:['It mentions a shopping voucher, so it must be from a real shop','An unexpected prize, pressure to act quickly, and a reward that seems too good to be true','It has an exclamation mark, and that always means a scam'],a:1,
+w:`<b>Verdict: suspicious.</b><br><b>Warning signs:</b> an unexpected prize, pressure to answer in 10 minutes, and a reward that is too good to be true. You cannot win something you never entered.<br><b>What to do:</b> do not reply or click anything. Show a trusted adult, then delete or report it.`},
+{t:'The Account Warning',m:`Your account will be suspended today. Click this link immediately and enter your password to keep your account active.`,q:'What should you do?',
+o:['Click the link quickly so your account is not suspended','Reply and ask them to send the link again','Do not click the link or enter your password. Check your account by opening the official website or app yourself'],a:2,
+w:`<b>Verdict: suspicious.</b><br><b>Warning signs:</b> a threat (suspended today), a rush (immediately), a link, and a request for your password.<br><b>What to do:</b> do not click and never type your password. Open the official website or app yourself to check your account.`},
+{t:'The Class Page Reminder',m:`Hi everyone, don't forget your reading book and homework copy for tomorrow. Parents' evening is next Thursday at 6pm in the school hall. - Mr. Daly (posted on the class page)`,q:'Is this message suspicious or trustworthy?',
+o:['Suspicious, because it tells me what to do','Trustworthy: you expect it, it comes from your teacher on the official class page, and it does not ask for a password, money or a secret','Suspicious, because any message with a date or a deadline is a scam'],a:1,
+w:`<b>Verdict: trustworthy.</b><br><b>Why:</b> you expect it, it comes from your teacher on the official class page, and it does not ask for a password, money or a secret. It does not rush you or threaten you either.<br><b>Still be careful:</b> not every message is a scam. If you are ever not sure, ask your teacher in person.`},
+{t:'The Friend in Trouble',m:`Hi, it's me. I've lost my phone and I'm using a different number. I urgently need you to send me money. Please don't call because I can't talk right now.`,q:'What is the safest response?',
+o:['Do not send money yet. Contact your friend on their usual number, or another way you trust, to check it is really them','Send the money now because it is urgent, and check later','Reply to the new number and ask if everything is OK'],a:0,
+w:`<b>Verdict: suspicious.</b><br><b>Warning signs:</b> a new number, an urgent request for money, and "don't call", so you cannot check it is really them.<br><b>What to do:</b> do not send money. Replying to the new number only talks to the scammer. Contact your friend on their usual number or another way you trust, and tell a trusted adult.`},
+{t:'The School Message',m:`Your school account needs to be updated. Please send your login details and password to confirm your student information.`,q:'What is the biggest warning sign?',
+o:['The message mentions your school','It asks for your password. Students should never share passwords in messages','The message says your information needs updating'],a:1,
+w:`<b>Verdict: suspicious.</b><br><b>Warning sign:</b> a request for your password. Students should never share passwords through messages, even if the message mentions the school.<br><b>What to do:</b> do not reply. Tell your teacher and check with the school using an official contact method.`}];
+function suspCases(next){let i=0,ok=0;
+show(`<h2>🔎 The Suspicious Message</h2><p>You have received a collection of messages. Careful: <b>not every message is a scam</b>. For each one, investigate:</p><div class="note">1. Is it <b>suspicious</b> or <b>trustworthy</b>?<br>2. What are the <b>warning signs</b>?<br>3. What should you <b>do next</b>?</div><button class="b" id="sg">Open the first message</button>`);
+const step=()=>{const c=SCASES[i];
+show(`<h2>🔎 The Suspicious Message</h2><p class="qn">Case ${i+1} of ${SCASES.length} · ${c.t}</p><div class="note" style="background:#e9eef2;color:#111;font-size:1.05rem">${c.m}</div><h3>${c.q}</h3>`+c.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')+'<div id="fb"></div>');
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,good=k===c.a;
+document.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===c.a)x.classList.add('ok')});if(!good)b.classList.add('no');
+if(good)ok++;sfx(good?'ok':'no');
+$('fb').innerHTML=`<div class="fb"><b>${good?'Correct!':'Not quite.'}</b><br>${c.w}</div><button class="b" id="nx">${i<SCASES.length-1?'NEXT':'See my score'}</button>`;
+$('nx').onclick=()=>{i++;i<SCASES.length?step():end()};$('nx').focus()})};
+const end=()=>{sfx('win');const n=SCASES.length;
+show(`<h2>🔎 Cases closed</h2><h3>Your score: ${ok} / ${n}</h3><p>${ok===n?'Excellent detective work!':ok>=n-1?'Great investigating. Look again at the case you missed.':'Good effort. Read each explanation again and try spotting the signs next time.'}</p><div class="fb"><b>Final lesson</b><br>Scam messages often use urgency, fear, unexpected rewards or requests for private information. Stop, check and verify before taking action.<br><br><b>Remember:</b> not every message is a scam. Trustworthy messages are expected, come from someone or somewhere you know, and never rush you or ask for passwords, money or secrets.</div><button class="b" id="sd">Continue</button>`);
+$('sd').onclick=()=>next();$('sd').focus()};
+$('sg').onclick=step}
+const _l5act=LV[4].act;LV[4].act=function(next){_l5act(()=>suspCases(next))};
+
+/* ---------- TEACHER: your real and AI clips ----------
+Put your files in a folder called "media" next to index.html, then edit this list.
+ai:true = made by AI, ai:false = real (human voice / real video).
+why (optional) = your own explanation shown after the pupil answers.
+Add or remove lines freely (e.g. 4 AI + 5 real). Missing files are skipped automatically. */
+const MEDIA={
+voice:[
+{src:'media/alison_real.ogg',ai:false,credit:'"Alison Steadman voice.ogg", Wikimedia Commons, CC BY-SA 4.0 (https://commons.wikimedia.org/wiki/File:Alison_Steadman_voice.ogg)',why:'A genuine recording of a real actress. Nothing in the sound alone proves that; the proof is the source.'},
+{src:'media/alison_text_ai_british_male.mp3',ai:true,why:'A generic AI voice reading the same words. It is not a copy of anyone real.'},
+{src:'media/linda_real.mp3',ai:false,credit:'LJ Speech Dataset (Linda Johnson)',why:'A genuine human recording from a public speech dataset.'},
+{src:'media/linda_text_ai_female.mp3',ai:true,why:'AI voice reading the same sentence.'}],
+pairs:[
+{name:'Dog',real:'media/dog_real.jpg',ai:'media/dog_ai.jpg',credit:'',tool:''},
+{name:'Cat',real:'media/cat_real.jpg',ai:'media/cat_ai.jpg',credit:'',tool:''},
+{name:'Mountain lake',real:'media/lake_real.jpg',ai:'media/lake_ai.jpg',credit:'',tool:''},
+{name:'Bowl of fruit',real:'media/fruit_real.jpg',ai:'media/fruit_ai.jpg',credit:'',tool:''},
+{name:'Bicycle',real:'media/bike_real.jpg',ai:'media/bike_ai.jpg',credit:'',tool:''}],
+video:[
+{src:'media/video_real.mp4',ai:false},
+{src:'media/video_ai.mp4',ai:true},
+{src:'media/video_misleading.mp4',ai:false,why:'This clip is real but misleading: it was cut or shared with the wrong context. Real footage can still trick us.'}]};
+
+function clips(kind,next){
+const V=kind==='video',P=kind==='image',L=MEDIA[kind],a=P?'AI picture':V?'AI video':'AI voice',r=P?'Real photo':V?'Real video':'Human voice';
+let ans=0,ok=0,miss=0;const gone={};
+show(`<h2>${P?'🖼️ Real photo or AI picture?':V?'🎬 Real video or AI video?':'🎙️ Human voice or AI voice?'}</h2><p>${P?'Look at':V?'Watch':'Listen to'} each one and decide. Be honest: this is hard, even for adults.</p><div id="cl">${L.map((c,i)=>`<div class="note" id="c${i}">${P?`<img src="${c.src}" alt="Picture ${i+1} to investigate" style="width:100%;border-radius:8px">`:V?`<video controls playsinline preload="metadata" src="${c.src}" style="width:100%;border-radius:8px"></video>`:`<audio controls preload="metadata" src="${c.src}" style="width:100%"></audio>`}<div class="tools"><button class="opt" data-c="${i}" data-g="0">${r}</button><button class="opt" data-c="${i}" data-g="1">${a}</button></div><div id="r${i}"></div></div>`).join('')}</div><div id="cs"></div>`);
+const chk=()=>{if(ans+miss<L.length||$('cs').innerHTML)return;
+$('cs').innerHTML=ans?`<div class="fb"><b>You got ${ok} of ${ans}.</b> If some were tricky, that is the lesson: AI can fool our eyes and ears. Looking or listening is not enough. Check the source and look for reliable confirmation.</div><button class="b" id="cn2">Continue</button>`:`<div class="fb">No clips are ready yet. Teacher: add your files to the media folder (see the MEDIA list in index.html).</div><button class="b" id="cn2">Continue</button>`;
+$('cn2').onclick=next};
+const bad=i=>{if(gone[i])return;gone[i]=1;miss++;$('c'+i).innerHTML='<i>This clip is not ready yet, so it is skipped.</i>';chk()};
+document.querySelectorAll('#cl video,#cl audio,#cl img').forEach((m,i)=>{m.addEventListener('error',()=>bad(i));setTimeout(()=>{if(m.error||(m.tagName==='IMG'&&m.complete&&!m.naturalWidth))bad(i)},700)});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,c=L[i],g=b.dataset.g==='1',good=g===c.ai;
+document.querySelectorAll(`[data-c="${i}"]`).forEach(x=>{x.disabled=true;if((x.dataset.g==='1')===c.ai)x.classList.add('ok')});if(!good)b.classList.add('no');
+ans++;if(good)ok++;
+$('r'+i).innerHTML=`<div class="fb"><b>${good?'Correct!':'Not quite.'}</b> This was ${c.ai?'made by AI':(P?'a real photo':V?'a real video':'a real human voice')}. ${c.why||(c.ai?'Modern AI can make voices, videos and pictures that look and sound real. If you were fooled, you are in good company.':'This one is genuine, but you cannot tell that from the clip alone. You would need to check where it came from.')}${c.credit?`<br><small>Source: ${c.credit}</small>`:''}</div>`;chk()});
+chk()}
+const a3=LV[2].act,a4=LV[3].act;
+LV[1].act=n=>pairs(n);
+LV[2].act=n=>clips('video',()=>a3(n));
+LV[3].act=n=>clips('voice',()=>a4(n));
+
+LV[2].qs.push(T('Which is the BEST way to verify a video?',['Check whether it looks real','Find the original source and trusted reports','Count how many people shared it'],1,'Source and confirmation beat looks and popularity. Many shares do not make something true.'));
+LV[3].qs.push(TF('If a voice sounds exactly like someone you know, you can trust it.',false,'Voices can be cloned. Check using another way, like a number you already know.'));
+LV[4].qs.push(T('A message says "keep this secret from your parents." This is...',['A normal request','A warning sign','A game'],1,'Secrecy is a major warning sign. Tell a trusted adult.'));
+/* ---------- THE CONNECTED MYSTERY ---------- */
+LV.splice(6,0,{t:'The Privacy Trap',i:'🪤',d:'Digital footprints: what you share leaves a trail.',intro:'Everything you post, search or share can leave a <b>digital footprint</b>. It can be copied, kept and combined with other details, and AI can combine small pieces very fast.',
+qs:[T('Which post gives strangers the MOST useful information?',['"Great game today!"','"Training every Tuesday 5pm at Oakfield pitch. I walk home alone."','"I love pizza."'],1,'Times, places and being alone are exactly what someone could misuse. Share less, and keep routines private.'),
+TF('If you delete a post, it is gone for ever.',false,'Others may have copied or screenshotted it. Think before you post.'),
+T('A quiz app asks for your home address. You...',['Type it in','Say no and ask a trusted adult','Type a friend\'s address'],1,'Apps should only ask for what they need. If unsure, ask a trusted adult.')]});
+LV[6].act=function(n){multi('Digital Footprint Trail','Tick everything that leaves a digital footprint.',[
+['Posting a photo',true,'Photos can be copied and may show places or faces.'],
+['Searching for something online',true,'Searches are often recorded.'],
+['An app that tracks your location',true,'Location data builds a trail of where you go.'],
+['Writing in a paper diary',false,'Paper stays with you unless someone finds it. No online trail.'],
+['Talking to a friend face to face',false,'Nothing is stored online (unless it is recorded).']],n)};
+const CL=[
+{b:'A week of strange events has hit Oakfield School. Are they connected?',t:'Tool trace',d:'The same small account, NewsNow_4U, is behind the posts. Its content appears very fast, which suggests AI tools helped.',w:'AI is a tool. It can help people make useful things or misleading things. It cannot tell you which is which.'},
+{b:'Evidence: a photo of a flooded corridor is spreading online.',t:'Flood photo',d:'Nobody knows who took the flood photo. The first account to post it was NewsNow_4U, two days ago. Post ID ends in 4.',dig:'4',w:'Even experts cannot always tell real from AI-made by looking. The source and context are stronger clues.'},
+{b:'Evidence: a video says school is closed tomorrow.',t:'Mayor video',d:'The "school closed" video was also first posted by NewsNow_4U. The account is only two days old. Its profile ID ends in 7.',dig:'7',w:'A video can mislead even when it is real, if it is cut or shared with the wrong story. Context matters.'},
+{b:'Evidence: a voice message asks a pupil for gift card codes.',t:'Phone number',d:'The message came from a number ending in 1. The same number is listed as contact for NewsNow_4U.',dig:'1',w:'A cloned voice needs only a short recording. A familiar voice is not proof.'},
+{b:'Evidence: pupils are getting a message about a free prize.',t:'Prize link',d:'The prize link leads to the NewsNow_4U page. Its tracking code ends in 9.',dig:'9',w:'Scam messages can now look neat and professional. Pressure and secrecy are better clues than spelling mistakes.'},
+{b:'Evidence: an official-looking notice announces a new rule.',t:'Fake notice',d:'An AI-written "official notice" invented a school rule. It made the story look official. A real school email says no such rule exists.',w:'AI can invent facts and still sound sure. Check important facts with a trusted source.'},
+{b:'Evidence: someone knew pupils\' club times. How?',t:'Footprint',d:'The account knew the club times because a timetable was shared in a public post. Small details add up to a digital footprint.',w:'Information you share can be copied, kept and combined by others.'},
+{b:'Evidence: thousands shared the posts. Why did they believe them?',t:'Why it worked',d:'Many people shared without checking. The account hacked nobody. It relied on people trusting what they saw and heard.',w:'Relying on AI for everything can weaken the habit of questioning. Your own judgement is a skill you keep by using it.'},
+{b:'The vault is locked. You need the four-digit code from the evidence board.',t:'The vault',d:'The vault shows the truth: NewsNow_4U was a hoax account made to test how fast fake content spreads. It worked because people did not check.',w:'Not all AI is bad. Responsible use means questioning what you see and hear, and checking before you trust or share.'}];
+const LINKS=[[0,1],[1,2],[2,3],[2,4],[4,5],[3,6],[5,7],[6,7],[7,8],[3,8]];
+const CODE=CL.map(c=>c.dig||'').join('');
+function boardSVG(nw){const P=i=>[100+(i%3)*200,55+Math.floor(i/3)*125];
+let h='<svg viewBox="0 0 600 390" role="group" aria-label="Evidence board" style="background:#b8874f;border-radius:12px;border:6px solid #3b2817">';
+LINKS.forEach(([a,b])=>{const u=S.done[a]&&S.done[b],[x1,y1]=P(a),[x2,y2]=P(b);h+=`<line class="${u?'ln':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${u?'#c0392b':'#8a6a3d'}" stroke-width="${u?4:2}" ${u?'':'stroke-dasharray="4 6"'}/>`});
+CL.forEach((c,i)=>{const[x,y]=P(i),u=S.done[i];h+=`<g class="nd" data-n="${i}" tabindex="0" role="button" aria-label="${u?c.t:'Locked evidence '+(i+1)}" style="cursor:pointer"><rect x="${x-70}" y="${y-38}" width="140" height="76" rx="4" fill="${u?'#fdf3c9':'#d8c9a5'}" stroke="${i===nw?'#E7B85C':'#3b2817'}" stroke-width="${i===nw?5:2}" ${i===nw?'class="newn"':''}/><circle cx="${x}" cy="${y-38}" r="6" fill="#c0392b"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="${u?17:26}" font-family="Georgia" fill="#173C30">${u?c.t:'?'}</text><text x="${x}" y="${y+28}" text-anchor="middle" font-size="13" fill="#5b4a2e" font-family="Verdana">${u&&c.dig?'code digit: '+c.dig:'Level '+(i+1)}</text></g>`});
+return h+'</svg>'}
+function bindBoard(){document.querySelectorAll('.nd').forEach(g=>{const f=()=>{const i=+g.dataset.n,c=CL[i];$('bn').innerHTML=S.done[i]?`<b>${c.t}</b><br>${c.d}${c.dig?`<br>Code digit: <b>${c.dig}</b>`:''}`:`🔒 Locked. Solve Level ${i+1} to unlock this evidence.`};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
+function evBoard(back,nw){const pv=CUR;CUR={e:'evid',l:'EVIDENCE BOARD'};show(`<h2>🔎 Evidence board</h2>${boardSVG(nw)}<div id="bn" class="note">Tap a note to read it.</div><button class="b" id="bk">Back</button>`);bindBoard();$('bk').onclick=()=>{CUR=pv;back()}}
+function clueScreen(n,ok,t){const c=CL[n];
+show(`<h2>Case progress</h2><p>You answered <b>${ok} of ${t}</b> correctly.</p><div class="clue"><small>🔎 NEW EVIDENCE UNLOCKED</small><h3>${c.t}</h3><p>${c.d}</p>${c.dig?`<p>Code digit found: <span class="dig">${c.dig}</span> (saved on the evidence board)</p>`:''}</div><div class="note"><b>What AI Didn't Tell You:</b> ${c.w}</div><button class="b" id="eb">See the evidence board</button> <button class="b ghost" style="color:var(--g)" onclick="cl()">Back to headquarters</button>`);
+$('eb').onclick=()=>evBoard(()=>cl(),n)}
+/* final: vault + reflection */
+LV[8].act=function(run){const f=[1,2,3,4].filter(i=>S.done[i]).length;
+show(`<h2>🔐 The vault</h2><div class="note">The final file is locked with a 4-digit code. The digits are hidden in the evidence from Levels 2 to 5, in level order.</div><p>You have found <b>${f} of 4</b> digits.</p><input id="vc" inputmode="numeric" maxlength="4" aria-label="Vault code" placeholder="4 digits"><button class="b" id="vg">Open vault</button> <button class="b ghost" style="color:var(--g)" id="vb">Open evidence board</button><div id="vr"></div>`);
+$('vb').onclick=()=>evBoard(()=>LV[8].act(run),-1);
+$('vg').onclick=()=>{if($('vc').value.trim()===CODE){sfx('win');$('vr').innerHTML='<div class="fb"><b>Click! The vault opens.</b> Now use all your evidence to answer the final questions.</div><button class="b" id="vn">Open the final file</button>';$('vn').onclick=run}else{sfx('no');$('vr').innerHTML='<div class="fb"><b>Wrong code.</b> Each digit is on the evidence board. A missing digit means that case is not solved yet. Solve it, then come back.</div>'}}};
+LV[8].post=function(fin){show(`<h2>Reflection</h2><p>Write three things you will do differently after this investigation. Do not write real names or personal details.</p>${[1,2,3].map(i=>`<input class="rf" maxlength="120" aria-label="Action ${i}" placeholder="${i}. I will...">`).join('')}<button class="b" id="rg">Finish</button><div id="rr"></div>`);
+$('rg').onclick=()=>{const v=[...document.querySelectorAll('.rf')].map(x=>x.value.trim().replace(/[<>&"]/g,''));if(v.some(x=>x.length<3)){$('rr').innerHTML='<div class="fb">Please write all three.</div>';return}S.refl=v;save();fin()}};
+LV[8].qs.unshift(T('One account was behind the fake video, voice message and prize link. Which?',['A hacker','NewsNow_4U','The school'],1,'The evidence board linked all three to NewsNow_4U. Connecting clues is how detectives solve cases.'));
+LV[5].qs.push(T('An AI picks "best job candidates" from old data where most hires were men. What could go wrong?',['It will be perfectly fair','It may copy the old unfairness (bias)','Nothing, computers have no bias'],1,'AI learns from data. If the data is unfair, its results can be unfair too. People must check.'));
+/* subtle sounds */
+let muted=false;
+function sfx(k){if(muted)return;try{const C=sfx.c||(sfx.c=new(window.AudioContext||window.webkitAudioContext)()),t=C.currentTime;({win:[523,659,784],ok:[660,880],no:[200,160]}[k]||[600]).forEach((f,i)=>{const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.05,t+i*.12);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g);g.connect(C.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)})}catch(e){}}
+function tmute(){muted=!muted;const m=$('mt');if(m)m.textContent=muted?'🔇 Sound off':'🔊 Sound on'}
+/* ---------- Level 2: real vs AI picture pairs ---------- */
+function pairs(next){
+const L=MEDIA.pairs.map(q=>Object.assign({flip:Math.random()<.5},q));let i=0,ok=0,seen=0,skipped=0;
+const end=()=>{show(`<h2>Picture results</h2>${seen?`<div class="fb"><b>You found ${ok} of ${seen} real photos.</b> If some fooled you, that is the lesson: good AI pictures cannot be spotted by looking alone. Check the source and look for reliable confirmation.</div>`:'<div class="fb">No picture pairs are ready yet. Teacher: add your files to the media folder (see MEDIA.pairs in index.html).</div>'}${skipped?`<p><small>Teacher note: ${skipped} pair(s) skipped because picture files were not found.</small></p>`:''}<button class="b" id="pe">Continue</button>`);$('pe').onclick=next};
+const step=()=>{if(i>=L.length)return end();
+const q=L[i],my=i,left=q.flip?q.ai:q.real,right=q.flip?q.real:q.ai,realIdx=q.flip?1:0;
+show(`<h2>🖼️ Which picture is real?</h2><p class="qn">Pair ${i+1} of ${L.length}${q.name?': '+q.name:''}</p><p>One is a real photograph. One is AI-made. Tap the one you think is real.</p><div class="pg">${[left,right].map((src,k)=>`<button class="pc" data-k="${k}" aria-label="Picture ${k+1}"><img src="${src}" alt="Picture ${k+1}"></button>`).join('')}</div><div id="pr"></div>`);
+const fail=()=>{if(i!==my)return;skipped++;i++;step()};
+document.querySelectorAll('.pc img').forEach(m=>{m.addEventListener('error',fail);setTimeout(()=>{if(m.complete&&!m.naturalWidth)fail()},800)});
+document.querySelectorAll('.pc').forEach((b,k)=>b.onclick=()=>{const good=k===realIdx;seen++;if(good)ok++;sfx(good?'ok':'no');
+document.querySelectorAll('.pc').forEach((x,j)=>{x.disabled=true;x.classList.add(j===realIdx?'ok':'ai');x.insertAdjacentHTML('beforeend',`<span class="tg">${j===realIdx?'REAL':'AI'}</span>`)});
+$('pr').innerHTML=`<div class="fb"><b>${good?'Correct!':'Not quite.'}</b> ${q.why||'Both look convincing. If you were unsure, that is normal. Looking alone cannot prove a picture is real or AI-made. The proof is in the source.'}<br><small>Real photo source: ${q.credit||'not added'}. AI picture made with: ${q.tool||'not added'}.</small></div><button class="b" id="pn">${i<L.length-1?'Next pair':'See results'}</button>`;
+$('pn').onclick=()=>{i++;step()};$('pn').focus()})};
+step()}
+
+/* ---------- Level 6: The Convincing Lie + Can You Catch the AI? ---------- */
+LV[5].act=function(n){
+hunt('📝 The Convincing Lie','An AI wrote this fact file about a famous tower. It sounds sure of itself, but it contains <b>2 mistakes</b>. Tap the sentences you think are wrong, then check.',[
+'The Eiffel Tower in Paris opened in 1889 for a World\'s Fair.','It was built by the company of Gustave Eiffel.',
+{t:'It was originally planned to stand for only 50 years.',w:'It was planned for about 20 years. "50" sounds just as believable, which is why small errors are hard to spot.'},
+'It was kept because it became useful as a radio tower.',
+{t:'The tower is about 150 metres tall.',w:'It is about 330 metres tall. AI can give a wrong number in a calm, confident voice.'},
+'It is repainted about every seven years.'],
+()=>catchAI(n),'A convincing text can be mostly true and still hide mistakes. That makes it more dangerous than a text that is wildly wrong.')};
+function catchAI(n){
+const pre=`<h2>🕵️ Can You Catch the AI?</h2><p>Question asked: <b>"Tell me about the Great Fire of London."</b></p><div class="note"><b>Answer A:</b> The Great Fire began in September 1666 in a bakery on Pudding Lane and destroyed a large part of the city. Only a handful of deaths were officially recorded.</div><div class="note"><b>Answer B:</b> The Great Fire began in 1666 and was put out by London's first professional fire brigade, led by Queen Anne. Historian Dr Elspeth Marrowby proved in her 1999 book "Flames of London" that over 10,000 people died.</div>`;
+quiz([T('Which answer is more reliable?',['Answer A','Answer B','Both are equally reliable'],0,'Answer A matches well-known history. Answer B invents details: Queen Anne lived later, and the "book" and "historian" are made up. Both answers sound confident, so confidence tells you nothing.'),
+T('Answer B names a book. How do you check it is real?',['Believe it, because it is specific','Search a library catalogue or trusted website','Ask the AI again and trust the answer'],1,'AI can invent sources that sound real. Check them yourself in a trusted place. Asking the same AI again is not a check.')],()=>n(),pre)}
+const A=[['Level','Cleared'],];
+function badges(){const d=Object.keys(S.done).length,e=Object.keys(S.ev).length;
+return LV.map((l,i)=>[l.i+' '+l.t,!!S.done[i]]).concat([['🔎 Evidence Collector',e>=(window.ECOL||8)],['🏅 Master Detective',d>=LV.length]])}
+function cardsHTML(){return LV.map((l,i)=>`<button class="card ${S.done[i]?'done':''}" data-n="CASE ${String(i+1).padStart(2,'0')}" style="--r:${[-1.4,1,-.6,1.3][i%4]}deg" onclick="openL(${i})"><span class="ic">${ico(i)}</span><span class="st2">${S.done[i]?'SOLVED':'OPEN CASE'}</span><h3>${l.t}</h3><p>${l.d}</p></button>`).join('')}
+function render(){renderSel();$('seg').innerHTML=LV.map((l,i)=>`<i class="${S.done[i]?'on':''}"></i>`).join('');$('evn').textContent='EVIDENCE '+Object.keys(S.ev).length+'/8'}
+function archive(){CUR={e:'evid',l:'CASE ARCHIVE'};show(`<h2>Case archive</h2><p>All nine cases are open. Choose any.</p><div class="grid">${cardsHTML()}</div>`)}
+function menu(){CUR={e:'study',l:'INVESTIGATION STATUS'};const d=Object.keys(S.done).length;show(`<h2>Investigation status</h2><p>${d} of ${LV.length} cases solved.</p><div class="badges">${badges().map(b=>`<span class="bd ${b[1]?'on':''}">${b[1]?'★ ':'🔒 '}${b[0]}</span>`).join('')}</div><h3 style="margin-top:20px">How to play</h3><div class="help"><ol><li>Swipe or use the arrows to look around the room.</li><li>Tap an object to move in close. Use the laptop to open case folders.</li><li>Collect evidence, solve all nine cases and open the vault.</li><li>Never type real names or personal details.</li></ol></div><p><button class="b" onclick="cert()" ${d<LV.length?'disabled':''}>View certificate</button> <button class="b ghost" id="mt" onclick="tmute()">${muted?'🔇 Sound off':'🔊 Sound on'}</button> <button class="b ghost" onclick="reset()">Teacher: reset</button></p>`)}
+
+function quiz(qs,done,pre){let i=0,ok=0;
+const step=()=>{const q=qs[i];
+let h=`${pre||''}<p class="qn">Question ${i+1} of ${qs.length}</p><h3>${q.q}</h3>`;
+if(q.ty)h+=`<input id="ti" maxlength="30" aria-label="Your answer" placeholder="Type here"><button class="b" id="ck">Check</button>`;
+else h+=q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('');
+show(h+'<div id="fb"></div>');
+const fin=(good,sel)=>{if(good)ok++;sfx(good?'ok':'no');
+$('fb').innerHTML=`<div class="fb"><b>${good?'Correct!':'Not quite.'}</b> ${q.w}</div><button class="b" id="nx">${i<qs.length-1?'Next question':'Finish'}</button>`;
+$('nx').onclick=()=>{i++;i<qs.length?step():done(ok,qs.length)};$('nx').focus()};
+if(q.ty){$('ck').onclick=()=>{const v=$('ti').value.trim().toLowerCase();if(!v)return;$('ck').disabled=true;fin(q.ty.includes(v))}}
+else document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+document.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('ok')});
+if(k!==q.a)b.classList.add('no');fin(k===q.a)})};
+step()}
+
+function openLegacy(n){const l=LV[n];CUR={e:ENV[n][0],l:ENV[n][1]};
+show(`<h2><span class="hi">${ico(n)}</span> Level ${n+1}: ${l.t}</h2><p class="note"><b>Case link:</b> ${CL[n].b}</p><div class="note">${l.intro}</div><button class="b" id="st">Start the case</button>`);
+const fin=(ok,t)=>{S.done[n]=1;save();render();sfx('win');clueScreen(n,ok,t)};
+const run=()=>quiz(l.qs,(ok,t)=>l.post?l.post(()=>fin(ok,t)):fin(ok,t));
+$('st').onclick=l.act?()=>l.act(run):run}
+
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function ev(k){if(!S.ev[k]){S.ev[k]=1;save();render();sfx('ok');toast('🔎 Evidence collected: '+Object.keys(S.ev).length)}}
+const OB={
+pc(){ev('pc');const F={'case_brief.txt':'Case brief: Someone is sharing pictures, voices and messages that may be fake. Find out what is true.','photo_note.txt':'A photo looks real but nobody knows who took it. Looks alone cannot prove a photo is real or AI-made.','inbox (1 new)':'From: unknown. "Your account will close! Click now!" Clue: it pushes you to hurry.'};
+show(`<h2>Computer</h2><div class="win">${Object.keys(F).map(f=>`<button data-f="${f}">📁 ${f}</button>`).join('')}<button data-w="1">🌐 Open web browser</button><div class="txt" id="ft">Tap a file to open it.</div></div><p class="note">Evidence found: you read the files!</p>`);
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>$('ft').textContent=F[b.dataset.f]);document.querySelector('[data-w]').onclick=site},
+folder(){ev('folder');show(`<h2>Case file: Operation Truth</h2><div class="note"><b>Mission:</b> Gather 8 pieces of evidence from the room, then solve the 8 investigations.<br><b>Rule 1:</b> Looks can fool you.<br><b>Rule 2:</b> Check the source.<br><b>Rule 3:</b> Pause before you share.</div>`)},
+board(){show(`<h2>Evidence board</h2>${boardSVG(-1)}<div id="bn" class="note">Tap a note to read it.</div><h3>Board activity</h3><div class="note">📷 <b>Photo A:</b> a shocking picture. Source unknown.</div><div class="note">📷 <b>Photo B:</b> the same event, shown by a trusted news site with the photographer named.</div>`);bindBoard();
+const b=document.createElement('div');b.innerHTML='<h3>Which is easier to trust?</h3>';$('bd').appendChild(b);
+quizInline(b,T('Pick one.',['Photo A','Photo B'],1,'Photo B has a known source. Trust comes from sources you can check, not from how real it looks.'),'board')},
+phone(){show(`<h2>Phone</h2><div class="note">📱 Voice message (fictional): "Hi, it is Sam. New number! Buy gift cards and send me the codes quickly. Do not tell anyone."</div>`);
+quizInline($('bd'),T('What is your move?',['Send the codes','Call Sam on the old number and tell a trusted adult','Reply with your address'],1,'Secrecy and rushing are scam clues. Voices can be cloned.'),'phone')},
+tab(){show('<h2>Tablet</h2>');quizInline($('bd'),TF('A sharp, realistic photo must be a real photograph.',false,'AI can make very realistic images. Check the source.'),'tab')},
+shelf(){ev('shelf');show(`<h2>Detective library</h2><div class="note"><b>AI:</b> software that learns patterns from data.</div><div class="note"><b>Deepfake:</b> fake video or audio made with AI.</div><div class="note"><b>Misinformation:</b> false information.</div><div class="note"><b>Verify:</b> check using a reliable source.</div>`)},
+lens(){ev('lens');show(`<h2>Magnifying glass</h2><div class="note">Zooming in is fun, but it cannot settle whether a picture is AI-made. Some fakes look perfect, and some real photos look odd. The best tool is a <b>trusted source</b>.</div>`)}};
+function quizInline(el,q,key){const d=document.createElement('div');el.appendChild(d);
+d.innerHTML=`<h3>${q.q}</h3>`+q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')+'<div id="ifb"></div>';
+d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;d.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('ok')});if(k!==q.a)b.classList.add('no');
+d.querySelector('#ifb').innerHTML=`<div class="fb"><b>${k===q.a?'Correct!':'Not quite.'}</b> ${q.w}</div>`;if(key)ev(key)})}
+/* ---------- Room extras: website + locked drawer ---------- */
+function site(){hunt('🌐 Simulated website: newsnow-4u.example','This fictional page is spreading. Tap every warning sign, then check.',[
+{t:'BREAKING!!! SCHOOL FLOODED. SHARE NOW BEFORE IT IS DELETED!',w:'Capital letters, alarm and "share now" are pressure. Real news does not need you to hurry.'},
+{t:'By: Staff Reporter',w:'No real author name. You cannot check who wrote it.'},
+'Oakfield School corridors were flooded overnight.',
+{t:'Sources: "people are saying".',w:'Vague sources are not sources. Look for named, checkable ones.'},
+{t:'Photo: file photo, no date.',w:'An undated photo may be old or from somewhere else. Context is missing.'},
+'Contact: none listed.'],()=>cl(),'Checking the author, sources and date are the quickest website tests. Looks alone, like a smart design, prove nothing.')}
+function drawerOpen(){ev('drawer');show('<h2>📂 Classified file #7</h2><div class="note"><b>Pattern found:</b> the hoax account used the same three tricks again and again.<br>1. <b>SOURCE:</b> none you can check.<br>2. <b>RUSH:</b> "act now, share now".<br>3. <b>SECRET:</b> "do not tell anyone".</div><div class="note"><b>Vault hint:</b> the final vault code has four digits. One is hidden in each of the evidence notes for Levels 2, 3, 4 and 5, in that order.</div>')}
+OB.drawer=function(){if(S.drawer)return drawerOpen();
+show(`<h2>🔒 Locked drawer</h2><div class="note">A label reads: "Password: the name of the account behind the posts." Look at the evidence board.</div><input id="dp" maxlength="20" aria-label="Drawer password" placeholder="Type the password"><button class="b" id="dg">Unlock</button> <button class="b ghost" style="color:var(--g)" id="db">Open evidence board</button><div id="dr"></div>`);
+$('db').onclick=()=>evBoard(()=>OB.drawer(),-1);
+$('dg').onclick=()=>{const v=$('dp').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(v==='newsnow4u'){S.drawer=1;save();sfx('win');drawerOpen()}else{sfx('no');$('dr').innerHTML='<div class="fb">Not right. The account name is on the evidence board once Level 1 is solved.</div>'}}};
+/* ---------- Level 8: think first, then compare ---------- */
+LV[7].act=function(n){
+show(`<h2>💡 Think first, then compare</h2><div class="note"><b>Challenge:</b> your school wants a slogan for Kindness Week. Write your own idea first, before you see any AI suggestion. Do not use real names.</div><input id="mi" maxlength="100" aria-label="Your slogan" placeholder="My slogan idea..."><button class="b" id="mg">Show the AI suggestion</button><div id="mr"></div>`);
+$('mg').onclick=()=>{const v=$('mi').value.trim().replace(/[<>&"]/g,'');if(v.length<4){$('mr').innerHTML='<div class="fb">Write your own idea first. Even a short one counts.</div>';return}
+$('mg').disabled=true;sfx('ok');
+$('mr').innerHTML=`<div class="note"><b>Your idea:</b> ${v}</div><div class="note"><b>AI suggestion:</b> "Be kind every day, because kindness makes the world a better place."</div><div class="fb">Compare them. The AI line is smooth and fine, but any school anywhere could use it. Your idea can include things only you know about your own school.</div><button class="b" id="mc2">Compare and reflect</button>`;
+$('mc2').onclick=()=>multi('Compare and reflect','Tick every GOOD way to use AI.',[
+['Try my own idea first, then compare',true,'Thinking first keeps your own skills strong.'],
+['Improve the AI suggestion with details from my own school',true,'Mixing your knowledge with the tool gives better, more original results.'],
+['Copy the AI suggestion without reading it properly',false,'You would learn nothing and might repeat a mistake.'],
+['Decide for myself what is kind and fair',true,'AI does not share your values. Your judgement matters.'],
+['Assume AI is always better than me',false,'AI can be wrong, and it knows nothing about your school or your feelings.']],n)}};
+const OBE={board:['evid','EVIDENCE BOARD'],tab:['lab','TABLET'],folder:['study','CASE FILE'],shelf:['study','LIBRARY'],lens:['media','MAGNIFIER'],drawer:['sec','LOCKED DRAWER']};
+const cam=$('cam'),zm=$('zm');
+function pan(d){cam.scrollBy({left:d*cam.clientWidth*.6,behavior:'smooth'})}
+function zoomTo(g,cb){const r=g.getBoundingClientRect(),z=zm.getBoundingClientRect();zm.style.transformOrigin=`${r.left+r.width/2-z.left}px ${r.top+r.height/2-z.top}px`;cam.classList.add('zoomed');zm.classList.add('zoom');setTimeout(cb,700)}
+function unzoom(){zm.classList.remove('zoom');cam.classList.remove('zoomed')}
+function back(){const c=$('cu');c.className='scn';c.innerHTML='';unzoom()}
+function obj(k){const g=document.querySelector(`.hs[data-o="${k}"]`);sfx('ok');zoomTo(g,()=>{if(k==='pc')laptop();else if(k==='phone')phone();else{const e=OBE[k];CUR={e:e[0],l:e[1]};OB[k]()}})}
+function laptop(){const c=$('cu');c.className='scn on';
+const F={'case_brief.txt':'Case brief: Someone is sharing pictures, voices and messages that may be fake. Find out what is true.','photo_note.txt':'A photo looks real but nobody knows who took it. Looks alone cannot prove a photo is real or AI-made.','inbox (1 new)':'From: unknown. "Your account will close! Click now!" Clue: it pushes you to hurry.'};
+const u=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC=[['Messages',ICO[4]],['Evidence',ICO[1]],['Browser','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'],['Cases','<path d="M3 6h7l2 2h9v11H3z"/>']];
+c.innerHTML=`<button class="x bk" onclick="back()">‹ Back to room</button><div class="lap"><div class="lid"><i class="cm"></i><div class="scr"><div class="os"><div class="bar"><span>DETECTIVE-OS</span><span>OAKFIELD CASE</span></div><div class="ic3">${IC.map((a,i)=>`<button data-i="${i}">${u(a[1])}${a[0]}</button>`).join('')}</div><div class="w" id="w"></div></div></div></div><div class="base"></div></div>`;
+const W=(t,h)=>{const w=$('w');w.classList.add('on');w.innerHTML=`<div class="wt"><span>${t}</span><button onclick="$('w').classList.remove('on')" aria-label="Close window">✕</button></div><div class="wb">${h}</div>`;ev('pc')};
+const A=[()=>W('Messages',Object.entries(F).map(([k,v])=>`<div class="note"><b>${k}</b><br>${v}</div>`).join('')),()=>{ev('pc');evBoard(()=>cl(),-1)},()=>{ev('pc');site()},()=>W('Cases',`<div class="cg">${LV.map((l,i)=>`<button class="fo ${S.done[i]?'dn':''}" onclick="openL(${i})">${ico(i)}${String(i+1).padStart(2,'0')} ${l.t}${S.done[i]?' ✔':''}</button>`).join('')}</div>`)];
+c.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx('ok');A[+b.dataset.i]()})}
+function phone(){const c=$('cu');c.className='scn on';
+c.innerHTML=`<button class="x bk" onclick="back()">‹ Back to room</button><div class="ph"><div class="ps" id="ps"><div class="clk">9:41</div><div class="nt" id="nt" role="button" tabindex="0"><small>MESSAGES · now</small><br><b>Unknown number</b><br>Voice message (1)</div></div></div>`;
+const open=()=>{sfx('ok');$('ps').innerHTML=`<div class="clk" style="font-size:1.3rem">Messages</div><div class="bub">Voice message (fictional) 0:12<br>"Hi, it is Sam. New number! Buy gift cards and send me the codes quickly. Do not tell anyone."</div><div id="pq"></div>`;quizInline($('pq'),T('What is your move?',['Send the codes','Call Sam on the old number and tell a trusted adult','Reply with your address'],1,'Secrecy and rushing are scam clues. Voices can be cloned.'),'phone')};
+$('nt').onclick=open;$('nt').onkeydown=e=>{if(e.key==='Enter')open()}}
+document.querySelectorAll('.hs').forEach(g=>{g.onclick=()=>obj(g.dataset.o);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();obj(g.dataset.o)}}});
+
+function cert(){CUR={e:'evid',l:'CERTIFICATE'};show(`<div class="cert"><h2>Certificate of Excellence</h2><p>This certifies that Detective</p><h3 id="cnm">${S.name||'Agent X'}</h3><p>has solved all nine investigations of <b>THE AI INVESTIGATION</b>.</p><p><i>Think. Question. Investigate. Discover.</i></p>${S.refl?'<p><b>My three actions</b></p><ol style="text-align:left">'+S.refl.map(x=>`<li>${x}</li>`).join('')+'</ol>':''}</div><p>Pick a made-up detective codename. Please do not use your real name.</p><input id="nm" maxlength="20" placeholder="Detective codename"><button class="b" id="sn">Update certificate</button>`);
+$('sn').onclick=()=>{const v=$('nm').value.trim();if(v){S.name=v.replace(/[<>&"]/g,'');save();$('cnm').textContent=S.name}}}
+function reset(){if(confirm('Teacher reset: clear all progress on this device?')){S={done:{},ev:{},name:''};try{localStorage.removeItem(K)}catch(e){}render();cl();back()}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ov').classList.contains('on'))cl();else if($('cu').classList.contains('on'))back()}});
+const ctr=()=>{cam.scrollLeft=(cam.scrollWidth-cam.clientWidth)/2};
+$('go').onclick=()=>{$('app').classList.remove('intro');sfx('win');ctr()};
+/* ===== INVESTIGATION SELECTION + SEPARATE ENVIRONMENTS ===== */
+const NAMES=['Understanding AI','Picture Investigation','Video Mystery','Whose Voice Is It?','Scam Investigation','Can AI Be Wrong?','Digital Footprint','Think Beyond AI','Final Investigation'];
+const TAG=['Test an AI in the lab and see where it goes wrong.','Real photo or AI picture? Trace where an image came from.','Examine a viral video clip by clip.','Analyse a suspicious voice message in the audio studio.','A message from a "trusted" company. Do you trust it?','Fact-check an AI that sounds very sure of itself.','What has one teenager accidentally exposed online?','Do you still think for yourself?','Connect every clue and open the vault.'];
+const ACC=['#E7B85C','#8CCFE0','#9fe6b0','#ff9d5c','#6fb7ff','#b69cff','#5be08a','#d9a63f','#ffd36b'];
+let ENDED=false,CURN=-1;const EVD={};
+const P=(id,tag,head,body,pin)=>{EVD[id]=pin;return `<div class="u-it"><small>${tag}</small><b>${head}</b>${body||''}<button class="u-col" data-e="${id}">Collect as evidence</button></div>`};
+const II=(tag,head,body)=>`<div class="u-it"><small>${tag}</small><b>${head}</b>${body||''}</div>`;
+const wf=()=>'<div class="u-wf">'+Array.from({length:56},(_,i)=>`<i style="height:${6+Math.abs(Math.sin(i*1.7)*Math.cos(i*.4))*34|0}px"></i>`).join('')+'</div>';
+const speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
+function pickEv(n,head,intro,J,next){const ids=Object.keys(S.pins[n]||{}).filter(k=>J[k]);multi(head,intro,ids.map(k=>[EVD[k],J[k][0],J[k][1]]),next)}
+function order(head,intro,steps,next){const idx=steps.map((_,i)=>i).sort(()=>Math.random()-.5);let pick=[];
+const draw=()=>{show(`<h2>${head}</h2><p>${intro}</p>${idx.map(i=>`<button class="opt" data-i="${i}" ${pick.includes(i)?'disabled':''}>${pick.includes(i)?'<b>'+(pick.indexOf(i)+1)+'.</b> ':''}${steps[i][0]}</button>`).join('')}<p class="qn">Tap the steps in the order you would do them.</p><button class="b ghost" id="or">Start again</button> <button class="b" id="oc" ${pick.length<steps.length?'disabled':''}>Check my order</button><div id="od"></div>`);
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{pick.push(+b.dataset.i);draw()});$('or').onclick=()=>{pick=[];draw()};
+$('oc').onclick=()=>{$('oc').disabled=true;let g=0;const h=steps.map((st,k)=>{if(pick[k]===k)g++;return `<div class="note">${k+1}. <b>${st[0]}</b><br>${st[1]}</div>`}).join('');$('od').innerHTML=`<div class="fb"><b>${g} of ${steps.length} steps in the best place.</b> Here is the order experts suggest, and why:</div>${h}<button class="b" id="on">Continue</button>`;$('on').onclick=next}};draw()}
+const O=(l,k,art,t,tabs)=>({l,k,art,t,tabs});
+const ENVD=[
+{env:'lab',lab:'AI LAB',goal:'Find out how this AI learned, and where it goes wrong.',need:2,intro:'A school wants to use an AI to identify animals on its wildlife camera. You are testing it in the lab before it goes live.',objs:[
+O('Training console','pc','mon','AI training console',[['Training data',P('a1','TRAINING DATA','10,000 photos of cats and dogs','<br>This is everything the AI has ever seen.','AI learns patterns from its training data')],['Test result',P('a2','TEST RESULT','Photo of a fox: "Dog" (92% sure)','<br>The AI never saw a fox. It still gave a confident answer.','AI can be confidently wrong about things it has not seen')]]),
+O('Lab notes','doc','doc','Lab notes',[['Notes',P('a3','TEACHER NOTE','"We switch it on tomorrow."','<br>Nobody has checked its mistakes yet.','Nobody has tested the AI before using it for real')]])]},
+{env:'media',lab:'MEDIA ANALYSIS STUDIO',goal:'Work out whether the flood photo can be trusted.',need:3,intro:'A photo of a flooded school corridor is spreading online. Examine the print and trace where it came from.',objs:[
+O('Light table','doc','photos','Print comparison',[['Print',P('b1','PRINT A','Flood photo: sharp, natural colours, no watermark','<br>Nothing visible proves it is real or AI-made.','The flood photo looks perfectly real')+P('b2','LAB NOTE','Close inspection is not enough','<br>Some AI pictures have flaws, many have none. Real photos can look odd too.','Looks alone cannot prove a picture is real')]]),
+O('Analysis PC','pc','mon','Source check',[['Reverse search',P('b3','REVERSE SEARCH','First posted 2 days ago by NewsNow_4U','<br>Three other sites copied it. No photographer is named.','No original source or named photographer')],['Metadata',P('b4','METADATA','Camera data: none','<br>Missing data is common and proves nothing alone.','Missing metadata proves nothing either way')]])]},
+{env:'video',lab:'VIDEO ANALYSIS SUITE',goal:'Decide whether the "school closed" video is genuine.',need:2,intro:'A video says school is closed tomorrow and is being shared everywhere. Study the clip and how it spread.',objs:[
+O('Clip viewer','pc','mon','Clip viewer',[['Clip',P('c1','CLIP · "Mayor Pine"','Posted by NewsNow_4U: a 2-day-old account with one video','','The account is 2 days old with a single video')],['Timeline',P('c2','TIMELINE','Splice at 0:07: the background changes','<br>Two recordings were joined together.','The clip is spliced from different recordings')]]),
+O('Phone','phone','phone','Messages',[['Group chat',P('c3','GROUP CHAT','"Share this now!! School is closed"','<br>Forwarded 40 times. Nobody checked.','Forwarded 40 times and never verified')]])]},
+{env:'voice',lab:'AUDIO STUDIO',goal:'Find out who really sent this voice message.',need:2,intro:'A voice message that sounds like your friend Sam asks for help. Examine the recording and the call log.',objs:[
+O('Mixing desk','audio','audio','Voice message analysis',[['Recording',wf()+`<button class="b" onclick="speak('Hi, it is Sam! I am on a new number. I need your help quickly. Buy gift cards and send me the codes. Do not tell anyone, okay?')">▶ Play message</button><p><small>A computer voice reads this aloud. It is not a real cloned voice.</small></p>`+P('d1','TRANSCRIPT','"New number... quickly... gift card codes... do not tell anyone"','','Message asks for gift card codes and secrecy')]]),
+O('Phone','phone','phone','Call log',[['Calls',P('d2','CALL LOG','Unknown number ending in 1','<br>Not in contacts. First seen 2 days ago.','Unknown number that is not in contacts')]])]},
+{env:'work',lab:'COMPUTER WORKSPACE',goal:'Decide whether the "StreamBox" security email is trustworthy.',need:5,intro:'Sam (fictional, 12) got an urgent email from "StreamBox". It says his account will be suspended in 12 hours. Examine the email, the website it links to, the real app on his phone and his notes. Collect at least 5 pieces of evidence.',objs:[
+O('Laptop','pc','pc','Mail · Inbox',[['Message',P('s1','FROM','StreamBox Support &lt;support@stream-box-secure.help&gt;','<br>Subject: "Security alert: verify within 12 hours or lose your account"','Sender address is stream-box-secure.help')+P('s2','BODY','"Dear user, we noticed unusual activity. Your account will be suspended in 12 hours. Click Verify now and confirm your login and card."','','Generic greeting and a 12-hour threat')+P('s3','LINK','Button says streambox.com/verify. Hovering shows stream-box-secure.help/login','','Link text and real destination do not match')+P('s4','STYLE','Perfect spelling, a professional logo and a friendly tone.','<br>Scammers now use AI to write neat messages.','Message is neat and professional')],['Sender details',P('s5','HEADERS','Reply-To: help-desk@mailbox-quick.net · Sent 03:12 · to 4,000 recipients','','Replies go to a different address and it was sent in bulk')]]),
+O('Browser','pc','mon','Browser · stream-box-secure.help/login',[['Page',P('s6','WEBSITE','Looks identical to StreamBox. Asks for email, password AND "parent\'s card number to confirm age".','','Fake site asks for password and card number')+P('s7','ADDRESS BAR','🔒 https://stream-box-secure.help/login','<br>The padlock only means the connection is private. Scammers can have padlocks too.','Padlock is shown (does not prove it is safe)')]]),
+O('Phone','phone','phone','StreamBox app',[['Account',P('s8','REAL APP','Account: Active. Security alerts: none. Last login: yesterday, Sam\'s tablet.','','Real app shows no security alert')],['Old email',P('s9','EARLIER EMAIL','Real receipt from no-reply@streambox.com (Oct 12)','<br>Real emails come from streambox.com.','Genuine emails come from streambox.com')]]),
+O('Sam\'s notes','doc','doc','Sam\'s notes',[['Notes',P('s10','FRIEND LEO','"I got the same email yesterday. I clicked, and my account got hacked. My mates got spam from me."','','A friend got the same email and was hacked after clicking')]])],
+tasks:[n=>pickEv(4,'Build your case','Tick every collected piece that is real evidence this message is NOT trustworthy.',{s1:[true,'A different domain from the real company (streambox.com).'],s2:[true,'Generic greeting plus a threat and a deadline: pressure.'],s3:[true,'A link that hides its real destination is a classic phishing trick.'],s4:[false,'Neat and professional proves nothing. AI helps scammers write perfect messages.'],s5:[true,'Replies go to a different address, and thousands got the same email.'],s6:[true,'No real company needs your card number to log in.'],s7:[false,'A padlock only means a private connection, not an honest website.'],s8:[true,'The real app is the best check: no alert exists.'],s9:[true,'Comparing with a genuine email shows the difference.'],s10:[true,'A friend with the same email and a hacked account is strong evidence.']},n),
+n=>quiz([T('What should Sam do FIRST?',['Click Verify now, just to check the account','Reply and ask if the message is real','Do not click. Open the StreamBox app (or type the real address himself) and show a trusted adult','Forward it to friends as a warning'],2,'Clicking opens the fake site. Replying shows the scammer you are active. Forwarding spreads the link. Checking through the real app and telling an adult is safe and gives you the truth.')],()=>n(),'<div class="note">The email is still open on Sam\'s screen. The 12-hour deadline is ticking.</div>'),
+n=>order('Too late: Sam already typed his password','On the fake page Sam typed his password, then stopped before the card number. Put the recovery steps in order.',[['Tell a trusted adult','Help is faster and you are not alone.'],['Change the password on the real StreamBox site (and anywhere he reused it)','The scammer now has the old password. Change it first.'],['Log out other devices and check recent account activity','Removes anyone already signed in.'],['Turn on 2-step verification','Protects the account even if a password leaks again.'],['Report the phishing email and site','Reports help get the fake site taken down.']],n)]},
+{env:'lab',lab:'AI LAB',goal:'Check what the AI said against trusted sources.',need:2,intro:'An AI gave a confident answer for a school project. Check it before the class sees it.',objs:[
+O('AI terminal','pc','mon','AI terminal',[['Answer',P('e1','AI ANSWER','"The Eiffel Tower is 150 m tall and was planned to stand for 50 years."','<br>Confident tone. No sources given.','AI answer sounds sure but gives no sources')],['Fact check',P('e2','FACT CHECK','Official site: about 330 m tall, planned for about 20 years','','A trusted source disagrees with the AI')]]),
+O('Research folder','doc','doc','Research folder',[['Bibliography',P('e3','BIBLIOGRAPHY','The AI cited "Flames of London" (1999)','<br>No library or bookshop lists this book.','The cited book cannot be found')]])]},
+{env:'sec',lab:'DIGITAL SECURITY OFFICE',goal:'Find out what Maya has accidentally exposed online, and how someone could use it.',need:6,intro:'Maya (fictional, 12) wants to know why a stranger seems to know so much about her. Investigate her accounts and devices. Collect at least 6 pieces of evidence showing what has been exposed and how it could be used.',objs:[
+O('Laptop','pc','pc','maya_oakfield · social profile',[['Profile',P('f1','PUBLIC BIO','"Oakfield School · Year 1 · Dancer"','<br>The account is public: anyone can see it.','Her public bio names her school')+P('f2','POST · 2 weeks ago','"Dance class Tuesday 5pm at Riverside Hall! Mum collects me at 6."','','Weekly routine and place (Tuesday 5pm, Riverside Hall)')+P('f3','POST · yesterday','"Home alone till Sunday, parents away!"','','She is home alone until Sunday')+P('f4','PHOTO · "New front door!"','The photo shows the number 14 and a street sign: Elm Road.','','Photo shows house number 14 and Elm Road')],['Settings',P('f5','SETTINGS','Account: Public · Location tags: ON · Who can message me: Everyone','','Account is public, location tags are on, anyone can message')]]),
+O('Phone','phone','phone','Messages',[['Chats',P('f6','DM · alex_style_13 (new account)','"Hi Maya! I go to Oakfield too. Which road do you live on?"','','Unknown account asking where she lives')],['Group chat',P('f7','GROUP CHAT · Dance party','Jo: "Party at Maya\'s, 14 Elm Road, Sat 7pm. Share with everyone!"','','A friend shared her address publicly')]]),
+O('Photo gallery','pc','phone','Photos · info panel',[['IMG_2041',P('f8','PHOTO INFO','Taken Sat 6:12pm. GPS: 53.35, -6.26 (Riverside Hall car park)','<br>Some apps remove this hidden data when you post. Some do not.','Photo file carries her exact GPS location')]]),
+O('Case folder','doc','doc','Report: fake profile',[['Report',P('f9','FAKE ACCOUNT · maya.oakfield.official','Created 2 days ago. Uses Maya\'s photos, school and dance times. 0 followers. Messaging classmates: "Send me your numbers!"','','A fake profile copies her photos and details to trick classmates')+P('f10','ANALYST NOTE','The fake profile\'s text has perfect spelling and is written like a template.','<br>AI tools can help create convincing fake profiles quickly.','Fake profile text looks polished (AI may have helped)')]])],
+tasks:[n=>pickEv(6,'Exposed information','Tick each collected piece that shows personal information about Maya that was exposed online.',{f1:[true,'Names her school.'],f2:[true,'Reveals where she will be, and when.'],f3:[true,'Tells a stranger when she is alone.'],f4:[true,'House number and street combine into an address.'],f5:[false,'A setting is not information she shared. It is why everything is exposed, so fix it.'],f6:[false,'A warning sign (someone fishing for information), not information she exposed.'],f7:[true,'Others can expose you too. A friend shared her address.'],f8:[true,'Photo files can hide exact locations.'],f9:[false,'This is a consequence: someone used her exposed details.'],f10:[false,'A clue about how the fake was made, not information Maya exposed.']},n),
+n=>quiz([T(`Zara says: "Nobody can find Maya's house. She never posted her address." Using only your evidence, who is right?`,['Zara: no address was ever posted','Not quite: the door photo (number 14) plus the Elm Road sign reveal it, and a friend posted it in a group chat','Zara, because Maya\'s account is only for friends'],1,'Separate details connect: 14 + Elm Road + her school. And her account is public, not friends-only. Other people can expose you as well.'),T('Which two facts together are the most dangerous for Maya?',['Her birthday and favourite colour','"Home alone till Sunday" and the photo showing her house number','Her school bio and a dance photo'],1,'When someone is alone and where they live is the most dangerous combination.')],()=>n()),
+n=>order('Maya finds the fake profile','Put these actions in the best order.',[['Take screenshots of the fake profile and its messages','Evidence disappears fast. Capture it before it is deleted.'],['Tell a trusted adult','Adults can help you report it, and you should not handle this alone.'],['Report the fake profile and the stranger to the platform','Reports are how fake accounts get removed.'],['Make her account private, turn off location tags and review old posts','Reduces what the next person can copy.'],['Warn friends not to reply to the fake account','Do this once the report is made, using a way you trust, not a public post.']],n),
+n=>quiz([T(`Jo says: "Just delete the old posts and it's sorted." What is the best plan?`,['Delete the posts and that is all','Delete risky posts, go private, remove location tags, ask Jo to remove the group-chat post, and tell a trusted adult','Ignore it. Nobody would really turn up.'],1,'Deleting alone is not enough: screenshots and copies may exist and the fake profile is still active. Ignoring it leaves the risk. A full plan fixes the cause and gets help.')],()=>n())]},
+{env:'work',lab:'COMPUTER WORKSPACE',goal:'Work out how relying on AI has changed this student.',need:2,intro:'A student has started using AI for every task. Read the homework log and the sketchbook, then decide what advice to give.',objs:[
+O('Student laptop','pc','pc','Homework log',[['Log',P('g1','LOG','Week 1: wrote his own poem. Week 4: asks AI for every task.','<br>Teacher: "Your ideas now sound the same as everyone\'s."','Ideas became generic when AI did everything')]]),
+O('Sketchbook','doc','doc','Sketchbook',[['Pages',P('g2','SKETCHBOOK','Own slogan ideas mention the school garden, the bus queue and Ms Byrne\'s jokes','<br>An AI cannot know these.','Own ideas contain details only the student knows')]])]},
+{env:'evid',lab:'EVIDENCE ROOM',goal:'Review every clue, then open the vault.',need:1,intro:'All the cases lead here. Review the evidence wall, then use the code hidden in earlier cases to open the vault.',objs:[
+O('Evidence wall','doc','doc','Evidence wall',[['Clues',()=>CL.slice(0,8).map((c,i)=>S.done[i]?II('CASE 0'+(i+1),c.t,'<br>'+c.d+(c.dig?'<br>Code digit: <b>'+c.dig+'</b>':'')):II('CASE 0'+(i+1),'Locked','<br>Solve this case to unlock the clue.')).join('')+P('h1','REVIEW','I reviewed the evidence wall','','Reviewed the evidence wall')]]),
+O('Vault terminal','pc','mon','Vault terminal',[['Status',II('VAULT','The final file needs a 4-digit code','<br>One digit is hidden in each of the cases 2, 3, 4 and 5.')]])]}];
+const ARTD={pc:'<rect x="6" y="2" width="88" height="50" rx="4" fill="#0b0d10" stroke="#8a929a" stroke-width="2"/><rect x="11" y="7" width="78" height="40" fill="#2a6f9e"/><rect x="11" y="7" width="78" height="9" fill="#12395a"/><rect x="16" y="22" width="34" height="3" fill="#cfe9f5"/><rect x="16" y="29" width="48" height="3" fill="#cfe9f5" opacity=".7"/><path d="M0 56h100l-6 10H6z" fill="#b9bfc5"/>',
+phone:'<rect x="34" y="0" width="32" height="68" rx="6" fill="#0b0d10" stroke="#9aa3ab" stroke-width="2"/><rect x="38" y="6" width="24" height="52" rx="3" fill="#2a6f9e"/><rect x="41" y="12" width="14" height="6" rx="2" fill="#fff" opacity=".85"/><rect x="45" y="22" width="14" height="6" rx="2" fill="#E7B85C"/>',
+doc:'<path d="M8 66V14h26l5 6h50v46z" fill="#c9a05a"/><rect x="14" y="26" width="72" height="38" fill="#f4efe1"/><path d="M20 36h48M20 44h38M20 52h44" stroke="#8a8270" stroke-width="2"/>',
+audio:'<rect x="4" y="20" width="92" height="46" rx="4" fill="#1d1d24" stroke="#555" stroke-width="2"/>'+[0,1,2,3,4,5,6].map(i=>`<rect x="${12+i*12}" y="28" width="3" height="30" fill="#000"/><rect x="${9+i*12}" y="${34+(i*3)%14}" width="9" height="6" fill="#ccc"/>`).join('')+'<circle cx="86" cy="12" r="5" fill="#e33"/>',
+mon:'<rect x="8" y="2" width="84" height="52" rx="3" fill="#0b0d10" stroke="#8a929a" stroke-width="2"/><rect x="13" y="7" width="74" height="42" fill="#1f7a53"/><rect x="13" y="7" width="74" height="8" fill="#0d3b2a"/><path d="M44 54h12v8H44zM30 62h40v4H30z" fill="#6b727a"/>',
+photos:'<g transform="rotate(-8 30 40)"><rect x="6" y="12" width="40" height="46" fill="#f4efe1"/><rect x="10" y="16" width="32" height="30" fill="#3a6f8c"/></g><g transform="rotate(7 70 40)"><rect x="50" y="8" width="40" height="46" fill="#f4efe1"/><rect x="54" y="12" width="32" height="30" fill="#6a5a3f"/></g>'};
+const SLOTS=[[],[[400,340]],[[260,335],[540,335]],[[160,335],[400,345],[640,335]],[[110,335],[300,345],[500,345],[690,335]]];
+const hsG=(o,i,p)=>{const k=1.6,P0=o.pos||p,x=P0[0],y=P0[1],w=o.l.length*8+26;return `<g class="zh" tabindex="0" role="button" aria-label="${o.l}" data-i="${i}"><g class="art" transform="translate(${x-50*k} ${y-34*k}) scale(${k})">${o.art?ARTD[o.art]:''}</g><rect x="${x-62}" y="${y-62}" width="124" height="136" fill="transparent"/><circle class="ring" cx="${x}" cy="${y}" r="40"/><g transform="translate(${x} ${y+56})"><rect x="${-w/2}" y="-14" width="${w}" height="21" rx="5" fill="#E7B85C" stroke="#7a5a22"/><text class="elt" y="1" style="font-size:12px">${o.l}</text></g></g>`};
+function buildEnv(n){const e=ENVD[n],m=SCM[e.env]||'work',bg=SC[m]().replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
+return `<div class="phs" style="background:url(assets/env-${m}.jpg) center/cover"></div><svg id="esvg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" role="group" aria-label="${e.lab}"><g class="art">${bg}</g>${e.objs.map((o,i)=>hsG(o,i,SLOTS[e.objs.length][i])).join('')}</svg><div class="e-hud"><button class="hb" onclick="leave()">‹ Investigations</button><span class="ttl">${NAMES[n]}</span>${(e.pills||['Discover','Examine','Decide','Final']).map((x,i)=>`<span class="e-pill" id="p${i}">${i+1} ${x}</span>`).join('')}</div><div class="e-bot"><div class="ob" id="ob"></div><button class="hb" onclick="notebook()">Notebook <b id="npc">0</b></button><button class="b" id="dcd" onclick="decide()" disabled>${e.pills?'Final challenge':'Make your decision'}</button></div>`}
+const setStage=k=>{const e=ENVD[CURN];if(e&&e.pills){e.pills.forEach((x,i)=>{const el=$('p'+i);if(el)el.classList.toggle('on',i<5?!!FP()['c'+(i+1)]:!!FP().fin)});return}for(let i=0;i<4;i++)$('p'+i).classList.toggle('on',i<=k)};
+const pinN=()=>Object.keys(S.pins[CURN]||{}).length;
+function hudUpd(){const e=ENVD[CURN],c=pinN();$('npc').textContent=c;
+if(e.pills){const d=['c1','c2','c3','c4','c5'].filter(k=>FP()['c'+k.slice(1)]).length;$('dcd').disabled=d<5;$('ob').textContent=d<5?`Investigate Alex's digital footprint. Challenges solved: ${d} of 5.`:'All five challenges solved. Start the final challenge when you are ready.';setStage(0);return}
+const ok=c>=e.need;$('dcd').disabled=!ok;$('ob').textContent=ok?'You have enough evidence. Make your decision when you are ready.':`Goal: ${e.goal} (${c} of ${e.need} pieces of evidence)`}
+function enter(n,ev){const e=ENVD[n],E=$('env');CURN=n;S.pins=S.pins||{};S.pins[n]=S.pins[n]||{};
+const r=ev&&ev.currentTarget?ev.currentTarget.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+E.style.setProperty('--cx',r.left+r.width/2+'px');E.style.setProperty('--cy',r.top+r.height/2+'px');
+E.innerHTML=buildEnv(n);E.className='on iris';sfx('ok');
+const im=new Image();im.onload=()=>E.classList.add('photo');im.src=`assets/env-${SCM[e.env]||'work'}.jpg`;
+E.querySelectorAll('.zh').forEach(g=>{const go=()=>zin(+g.dataset.i,g);g.onclick=go;g.onkeydown=ke=>{if(ke.key==='Enter'||ke.key===' '){ke.preventDefault();go()}}});
+setStage(1);hudUpd();CUR={e:e.env,l:e.lab};
+show(`<h2>${NAMES[n]}</h2><p class="note"><b>Situation:</b> ${e.intro}</p><p class="note"><b>Your goal:</b> ${e.goal}</p><p class="qn">Tap the glowing objects to move in close, read them, and collect evidence.</p><button class="b" onclick="cl()">Begin investigation</button>`)}
+function zin(i,g){const sv=$('esvg'),r=g.getBoundingClientRect(),b=sv.getBoundingClientRect();sv.style.transformOrigin=(r.left+r.width/2-b.left)+'px '+(r.top+r.height/2-b.top)+'px';sv.classList.add('zoom');sfx('ok');setTimeout(()=>uOpen(i),750)}
+function uOpen(i){const e=ENVD[CURN],o=e.objs[i],U=$('ui'),bd=h=>typeof h==='function'?h():h;
+U.innerHTML=`<button class="u-back" onclick="uClose()">‹ Back to the room</button><div class="u-dev u-${o.k}"><div class="u-bar"><span>${o.t}</span><span>${e.lab}</span></div>${o.tabs.length>1?`<div class="u-tabs">${o.tabs.map((t,j)=>`<button data-t="${j}" class="${j?'':'on'}">${t[0]}</button>`).join('')}</div>`:''}<div class="u-body" id="ub"></div></div>`;
+const tab=j=>{const t=o.tabs[j];$('ub').innerHTML=bd(t[1]);uSync();if(t[2])t[2]()};
+U.classList.add('on');tab(0);
+U.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{U.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));tab(+b.dataset.t)})}
+function uSync(){document.querySelectorAll('#ui .u-col').forEach(b=>{const on=!!S.pins[CURN][b.dataset.e];b.classList.toggle('on',on);b.textContent=on?'✔ Collected':'Collect as evidence'})}
+function uClose(){try{speechSynthesis.cancel()}catch(e){}$('ui').classList.remove('on');$('esvg').classList.remove('zoom');hudUpd()}
+$('ui').onclick=uClick;
+function notebook(){const e=ENVD[CURN],ids=Object.keys(S.pins[CURN]||{});CUR={e:e.env,l:'NOTEBOOK'};show(`<h2>Notebook</h2><p>${ids.length} of ${e.need} needed.</p>${ids.length?ids.map(k=>`<div class="note">📌 ${EVD[k]}</div>`).join(''):'<p>Nothing collected yet. Open the objects and collect evidence.</p>'}<button class="b" onclick="cl()">Back to the room</button>`)}
+function decide(){const n=CURN,l=LV[n],e=ENVD[n];setStage(2);if(e.pills){FP().fin=1;setStage(5)}CUR={e:e.env,l:e.lab};
+const fin=(ok,t)=>{S.done[n]=1;save();render();sfx('win');ENDED=true;clueScreen(n,ok,t)};
+const run=()=>{if(!e.pills)setStage(3);quiz(l.qs,(ok,t)=>l.post?l.post(()=>fin(ok,t)):fin(ok,t))};
+const tk=e.tasks||[];let i=0;const nx=()=>{if(i<tk.length)tk[i++](nx);else if(l.act)l.act(run);else run()};nx()}
+function leave(){$('ui').classList.remove('on');const E=$('env');E.className='';E.innerHTML='';cl0();ENDED=false;showSel()}
+function showSel(){$('sel').classList.add('on');renderSel()}
+function renderSel(){if(!$('sel'))return;$('sel').innerHTML=`<div class="s-head"><span class="brand">The AI Investigation</span><div id="s-seg">${LV.map((l,i)=>`<i class="${S.done[i]?'on':''}"></i>`).join('')}</div><span style="flex:1"></span><button class="s-btn" onclick="evBoard(cl,-1)">Evidence board</button><button class="s-btn" onclick="menu()">Progress</button><button class="s-btn" onclick="tmute()">Sound</button></div><div class="s-wrap"><p class="tg">Think. Question. Investigate. Discover.</p><h1>The AI Investigation</h1><p class="sb">An interactive journey into the risks of Artificial Intelligence. Choose an investigation. Each one takes you to a different place.</p><div class="s-tiles">${LV.map((l,i)=>`<button class="s-tile ${S.done[i]?'done':''}" style="--ac:${ACC[i]};--bgc:linear-gradient(150deg,${ACC[i]}44,#0a1a15 70%)" onclick="enter(${i},event)"><span class="ti">${ico(i)}</span><span class="no">CASE 0${i+1}</span><span class="sta">${S.done[i]?'SOLVED':'OPEN'}</span><span class="tx"><h3>${NAMES[i]}</h3><p>${TAG[i]}</p></span></button>`).join('')}</div></div>`}
+function openL(n,ev){enter(n,ev)}
+/* scenario-based final challenges */
+LV[0].qs=[T('The AI says "Dog (92% sure)" about a photo of a fox. What does this tell you?',['The AI knows it is a dog','AI can sound very sure when it is wrong, especially about things outside its training data','92% means it is almost certainly right'],1,'The AI only knows patterns from its examples. Confidence is not accuracy.'),T('The school wants to switch the AI on for the wildlife camera tomorrow. Best decision?',['Switch it on. It sounds very accurate','Test it on many real photos first, study its mistakes, and keep a person checking the results','Never use AI for anything'],1,'AI is useful when it is tested and checked. The lesson is not that AI is bad.')];
+LV[4].qs=[T(`"Ms. Byrne: Reminder, tour permission slips due Friday. Sent through the official school app." Is it suspicious?`,['Suspicious','Looks OK'],1,'Expected, known sender, official app, no pressure or private details. Not every message is a scam.'),T(`"Your streaming account will be deleted in 1 hour unless you verify your password at this link." Is it suspicious?`,['Suspicious','Looks OK'],0,'A threat, a deadline, a link and a password request. Open the real app yourself instead.'),T(`"Hey, it's your cousin Alex on a new number. I am stuck. Send gift card codes and keep it secret." Is it suspicious?`,['Suspicious','Looks OK'],0,'New number, urgent money request and secrecy. Check with a number you already have.'),T(`"Your library book is due Monday. Town Library." You signed up for these reminders in the library app. Is it suspicious?`,['Suspicious','Looks OK'],1,'Expected, no link demanding details, no rush. Telling real from fake is the skill.'),T('A scam email arrives with perfect spelling. Your brother says: "No typos, so it\'s real." Best reply?',['He is right, scams always have typos','Typos are no longer a good test. AI can write perfect messages, so check the sender, the link and the real app','Reply and ask them'],1,'Judge by evidence (sender address, link, pressure, the official app), not by how neat it looks.')];
+LV[6].qs=[T('Which version of a football post is safest to share publicly?',['"Great win today! 3-1"','"Match at Greenfield FC, 4pm today. I walk home alone after."','A photo of the team showing the school crest and my full name'],0,'The first shares no place, time, routine or identity. The others reveal when and where you are, or who you are.'),T(`A new follower messages: "I'm in your year! Add me. What's your number?" What do you do?`,['Send it. They seem friendly','Check with friends in real life, keep your number private, and tell a trusted adult if something feels off','Reply with your address instead'],1,'Fake profiles copy real details. Verify offline and keep personal details private.')];
+/* ===== DIGITAL FOOTPRINT: THE ALEX CASE (forensic workspace) ===== */
+const FP=()=>{S.fp=S.fp||{};return S.fp};
+const ub=h=>{$('ub').innerHTML=h};
+const RS=['Choose why...','It helps a stranger identify Alex','It helps a stranger find where Alex lives or will be',`It could help someone guess passwords or security answers`,`It lets someone copy Alex's identity (a fake account)`,'It is not a risk on its own'];
+const PIN={pr1:'Display name is Alex R.',pr2:'Username contains birth year 2012 and "rovers"',pr3:'Bio names the school and the football club',pr4:'Profile photo shows the club crest and shirt number',pr5:'Birthday (3 March) is public',pr6:'Friends list is public',pr7:'Tagged photo is public',pr8:'Favourite colour is public',pr9:'Pinned post about pizza is public',ms1:'Chat: training Thursday 6pm at Dunmore Park, drop-off 5:45',ms2:'Chat: party address 21 Maple Row, parents away until Sunday, sent to 29 people',ms3:'Chat: Alex shared a password hint (biscuit2012)',ms4:'Friend says a fake account messaged them',ac1:'Public comment: Thursday 6pm at Dunmore Park',ac2:'Public review: lives near Maple Row Pizza, goes on Fridays',ac3:'Public comment names the dog: Biscuit',ac4:'Public post: turned 13 on 3 March',ac5:'Club results page names Alex R. (U13, Kilbrook)',fk1:'Fake username is almost identical to Alex\'s',fk2:`Fake account is 3 days old and copies Alex's photos and bio`,fk3:`Fake account messages Alex's friends asking for numbers`,fk4:'Same polished message sent to many friends',ph1:'Match-day photo shows crest and shirt number 7',ph3:'Dog tag in a photo shows the name Biscuit',ph_crest:'Photo: school crest on the jumper (Kilbrook)',ph_bus:'Photo: bus stop sign, Route 12, Maple Row',ph_gate:'Photo: house number 21 on the gate',ph_cap:'Photo caption: home in 5 minutes, parents at work until 6'};
+Object.assign(EVD,PIN);
+const PR=[['pr1','Display name','Alex R.',1],['pr2','Username','@alex_rovers2012',1],['pr3','Bio','1st Year · Kilbrook Secondary · Rovers U13',1],['pr4','Profile photo','Club kit with crest and the number 7',1],['pr5','Birthday','3 March',1],['pr6','Friends list','152 friends, names visible',1],['pr7','Tagged photos','"Rovers win!" tagged by the Kilbrook Rovers page',1],['pr8','Favourite colour','Green',1],['pr9','Pinned post','"Best pizza in town"',1],['x1','Posts','Friends only',0],['x2','Phone number','087 555 0123 (fictional)',0],['x3','Email','alex.r2012@mailbox.test',0]];
+let FPV='s';
+const prof=()=>`<div class="fpv"><button data-v="s" class="${FPV==='s'?'on':''}">View as a stranger</button><button data-v="a" class="${FPV==='a'?'on':''}">View as Alex</button></div><p class="qn">${FPV==='s'?'This is exactly what a stranger can see.':'Alex sees everything, including private details.'}</p>`+PR.filter(r=>FPV==='a'||r[3]).map(r=>`<div class="fpr"><div><small>${r[1]}</small><br><b>${r[2]}</b></div><div style="text-align:right"><span class="bdg ${r[3]?'pu':'pr'}">${r[3]?'PUBLIC':'PRIVATE'}</span>${r[3]?`<br><button class="u-col" data-e="${r[0]}">Collect as evidence</button>`:''}</div></div>`).join('');
+const bb=(me,who,t,id)=>`<div class="bub ${me?'me':''}"><small>${who}</small>${t}${id?`<br><button class="u-col" data-e="${id}">Collect as evidence</button>`:''}</div>`;
+const CHAT={a:bb(0,'Coach Dan · Rovers U13 (31 members)','Training moved to Thu 6pm, Dunmore Park.')+bb(1,'Alex','Ok! Mum drops me at 5:45.','ms1')+bb(0,'Coach Dan','Bring water.'),
+b:bb(1,'Alex · Party Sat (29 people, 6 Alex has never met)','Party at mine Sat 7pm! 21 Maple Row. Parents away till Sunday so no limits.','ms2')+bb(0,'Unknown member','Cool, see you there.'),
+c:bb(1,'Alex · Sam','my gaming password is biscuit2012 lol dont tell anyone','ms3')+bb(0,'Sam','someone made an account with your pics and just messaged me asking for my number??','ms4')};
+const act=(id,tag,head,body)=>`<div class="u-it"><small>${tag}</small><b>${head}</b>${body||''}<button class="u-col" data-e="${id}">Collect as evidence</button></div>`;
+const ACT=act('ac1','COMMENT · Dunmore Park page','"Great pitch! See you Thursday 6pm"')+act('ac2','REVIEW · Maple Row Pizza','"Closest pizza to my house, we go every Friday"')+act('ac3','COMMENT · video page','"My dog Biscuit does this too lol"')+act('ac4','POST · public','"Happy 13th birthday to me! 3 March"')+act('ac5','CLUB RESULTS PAGE','"Player of the match: Alex R. (U13, Kilbrook SS)"');
+const FAKE=`<div class="u-it"><small>REAL ACCOUNT</small><b>@alex_rovers2012</b>Created 2 years ago · 152 friends</div>`+act('fk1','FAKE ACCOUNT','@alex.rovers.2012','<br>Username differs by two dots.')+act('fk2','CREATED','3 days ago, 0 posts','<br>Uses Alex\'s profile photos and bio word for word.')+act('fk3','ACTIVITY','Followed 40 of Alex\'s friends. Sent 5 messages:','<br>"Hi it\'s Alex, new account! Can you send me your number?"')+act('fk4','STYLE','Identical, polished wording to every friend','');
+const PHOTO=`<svg viewBox="0 0 400 260" class="fpph" role="img" aria-label="Photo: a student in school uniform on a street"><defs><linearGradient id="phs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ec9e8"/><stop offset="1" stop-color="#e8e0cc"/></linearGradient></defs><rect width="400" height="260" fill="url(#phs)"/><rect y="176" width="400" height="84" fill="#6d7075"/><rect y="166" width="400" height="14" fill="#b9b3a3"/><rect x="230" y="40" width="170" height="130" fill="#b5704f"/><path d="M225 42l90-36 90 36z" fill="#7a3b2a"/><rect x="262" y="104" width="46" height="62" fill="#4a2f22"/><rect x="336" y="92" width="40" height="40" fill="#cfe6f3" stroke="#fff" stroke-width="3"/><rect x="212" y="120" width="8" height="50" fill="#555"/><rect x="48" y="30" width="6" height="140" fill="#777"/><rect x="20" y="30" width="62" height="40" rx="4" fill="#1d6b3f"/><text x="51" y="47" text-anchor="middle" font-size="9" fill="#fff" font-family="Verdana">ROUTE 12</text><text x="51" y="61" text-anchor="middle" font-size="9" fill="#fff" font-family="Verdana">MAPLE ROW</text><rect x="268" y="74" width="34" height="22" fill="#f4efe1" stroke="#555"/><text x="285" y="91" text-anchor="middle" font-size="16" font-weight="700" fill="#111" font-family="Verdana">21</text><rect x="120" y="118" width="26" height="40" rx="8" fill="#5a3d27"/><rect x="132" y="112" width="68" height="80" rx="14" fill="#1b2c5a"/><circle cx="166" cy="90" r="22" fill="#d9a98a"/><path d="M144 86q22-34 44 0q-22-12-44 0z" fill="#3a2a1c"/><path d="M152 128h22v18q-11 9-22 0z" fill="#E7B85C" stroke="#7a5a22"/><text x="163" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="#1b2c5a" font-family="Georgia">K</text><rect x="144" y="192" width="18" height="56" fill="#222"/><rect x="170" y="192" width="18" height="56" fill="#222"/><circle class="zn" data-z="crest" cx="163" cy="137" r="20"/><circle class="zn" data-z="bus" cx="51" cy="50" r="34"/><circle class="zn" data-z="gate" cx="285" cy="85" r="26"/></svg><div class="u-it"><small>POST · tue 4:20pm · @alex_rovers2012</small><b>"Home in 5 mins lol. Parents at work till 6."</b><button class="u-col" data-e="ph_cap">Collect as evidence</button></div><p class="qn">Tap the dashed circles to inspect clues in the photo.</p><div id="znp"></div>`;
+const ZN={crest:['ph_crest','CLUE · UNIFORM','A school crest with a K on the jumper','<br>It matches the school in Alex\'s bio.'],bus:['ph_bus','CLUE · BUS STOP','Sign: Route 12, Maple Row','<br>A real street name close to where the photo was taken.'],gate:['ph_gate','CLUE · HOUSE','Number 21 on the house behind Alex','<br>A house number is half of an address.']};
+const photos=()=>`<div class="fpg"><button class="fpt" data-ph="1"><svg viewBox="0 0 120 80"><rect width="120" height="80" fill="#2a6f4a"/><rect x="40" y="26" width="40" height="54" fill="#1f8a55"/><circle cx="60" cy="18" r="11" fill="#d9a98a"/><text x="60" y="58" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="Georgia">7</text></svg><small>Match day</small></button><button class="fpt" data-ph="2"><svg viewBox="0 0 120 80"><rect width="120" height="80" fill="#9ec9e8"/><rect y="56" width="120" height="24" fill="#6d7075"/><rect x="70" y="14" width="46" height="46" fill="#b5704f"/><rect x="42" y="30" width="20" height="30" fill="#1b2c5a"/><circle cx="52" cy="24" r="8" fill="#d9a98a"/></svg><small>Walking home</small></button><button class="fpt" data-ph="3"><svg viewBox="0 0 120 80"><rect width="120" height="80" fill="#4a8a4a"/><ellipse cx="60" cy="52" rx="26" ry="16" fill="#c9954f"/><circle cx="84" cy="40" r="12" fill="#c9954f"/><rect x="76" y="50" width="14" height="6" fill="#E7B85C"/></svg><small>Garden</small></button></div><div id="pv" style="margin-top:10px"><p class="qn">Open a photo to inspect it.</p></div>`;
+const phView=k=>{$('pv').innerHTML=k==='2'?PHOTO:k==='1'?act('ph1','PHOTO · Match day','Alex in club kit holding a trophy','<br>Crest and shirt number 7 visible. Caption: "Player of the match!"'):act('ph3','PHOTO · Garden','A dog wearing a tag','<br>The tag reads BISCUIT.');uSync()};
+const znView=z=>{const q=ZN[z];$('znp').innerHTML=act(q[0],q[1],q[2],q[3]);uSync()};
+/* generic evidence-based choice task (retry allowed) */
+function fpChoice(c,done,R){R=R||ub;const items=c.keep?c.items:c.items.slice().sort(()=>Math.random()-.5),sel=new Set(),why={};let chk=false;
+const good=i=>{const it=items[i],s=sel.has(i);if(!it[1])return !s;if(!s)return false;return c.why?it[3].includes(why[i]):true};
+const draw=()=>{const g=items.filter((_,i)=>good(i)).length;
+R(`<h3>${c.h}</h3><p>${c.intro}</p>${items.map((it,i)=>{const s=sel.has(i);let fb='';if(chk)fb=`<em>${it[1]?(s?(good(i)?'Correct. ':'Right item, but check your reason. '):'You missed this. '):(s?'Not supported by the evidence. ':'')}${(s||it[1])?it[2]:''}</em>`;
+return `<label class="fpo ${chk?(it[1]?(good(i)?'ok':'miss'):(s?'no':'')):''}"><input type="${c.single?'radio':'checkbox'}" name="o" data-i="${i}" ${s?'checked':''} ${chk?'disabled':''}><span>${it[0]}${c.why&&s?`<br><select data-w="${i}" ${chk?'disabled':''}>${RS.map((r,k)=>`<option value="${k}" ${why[i]===k?'selected':''}>${r}</option>`).join('')}</select>`:''}${fb}</span></label>`}).join('')}${chk?`<div class="fb"><b>${g} of ${items.length} judged correctly.</b> ${c.after||''}</div><button class="b ghost" id="fr">Change my answers</button> <button class="b" id="fd">Continue</button>`:'<button class="b" id="fc">Check my answers</button>'}`);
+document.querySelectorAll('input[name=o]').forEach(x=>x.onchange=()=>{const i=+x.dataset.i;if(c.single)sel.clear();x.checked?sel.add(i):sel.delete(i);if(!x.checked)delete why[i];draw()});
+document.querySelectorAll('select[data-w]').forEach(x=>x.onchange=()=>{why[+x.dataset.w]=+x.value});
+const fc=$('fc'),fr=$('fr'),fd=$('fd');if(fc)fc.onclick=()=>{chk=true;sfx('ok');draw()};if(fr)fr.onclick=()=>{chk=false;draw()};if(fd)fd.onclick=done};draw()}
+const FPT={
+c1:[{h:'Challenge 1: The profile',intro:`Alex believes the profile is private. In Stranger view, tick every detail that creates a privacy risk, and choose WHY it is a risk. Leave out details that are harmless.`,keep:true,why:true,after:'Remember: a detail can look harmless alone and still matter when combined with others.',items:[
+[`Display name: Alex R.`,false,'Low risk alone, but it matters when combined with school and club (see Challenge 3).',[]],
+[`Username: @alex_rovers2012`,true,'It contains the birth year and the club. Birth years help guess passwords and security answers.',[3,1]],
+[`Bio: 1st Year, Kilbrook Secondary, Rovers U13`,true,'Names the school and the club, so a stranger knows where to find Alex.',[1,2]],
+[`Profile photo: club kit with crest and number 7`,true,'Shows what Alex looks like and which club, and anyone can copy it for a fake account.',[1,4]],
+[`Birthday: 3 March`,true,'Birth dates are used for passwords and identity checks.',[3]],
+[`Friends list: public`,true,'Strangers can see Alex\'s friends and copy them to build a convincing fake account.',[4,1]],
+[`Tagged photos: public`,true,'Other people\'s posts can expose Alex even when Alex\'s own posts are private.',[1,2]],
+[`Favourite colour: green`,false,'Harmless on its own.',[]],
+[`Pinned post: "Best pizza in town"`,false,'Harmless on its own.',[]]]}],
+c2:[{h:'Challenge 2: The photograph',intro:`A stranger sees the "Walking home" photo and Alex's other public posts. Tick only what the evidence reasonably shows. Leave out guesses.`,items:[
+[`Alex goes to Kilbrook Secondary`,true,'The crest on the jumper matches the school in the bio.'],
+[`Alex lives close to the Route 12 stop on Maple Row, at or near number 21`,true,'The gate number, the bus sign and "home in 5 mins" support this together.'],
+[`On that Tuesday Alex was home alone until about 6pm`,true,'The caption says parents are at work until 6.'],
+[`Alex's age is about 12 to 13`,true,'First year, the 2012 in the username and the 13th-birthday post all agree.'],
+[`Alex is home alone every weekday`,false,'One post is evidence for one day. "Every weekday" is a guess.'],
+[`Alex's family is wealthy`,false,'Nothing in the photo shows this. Stereotypes are not evidence.'],
+[`Alex's phone number`,false,'No phone number appears in the photo or caption.']]}],
+c4:[{h:'Challenge 4: The fake account (1 of 3)',intro:'Which pieces of evidence suggest the new account is impersonating Alex?',after:'Look for concrete evidence, not feelings.',items:[
+[`The username is almost identical (extra dots)`,true,'Copycat names are how impersonators fool people.'],
+[`It is 3 days old with no posts`,true,'A brand-new account that copies another is a warning sign.'],
+[`It uses Alex's photos and bio word for word`,true,'Copied content is strong evidence.'],
+[`It followed 40 of Alex's friends and asks them for phone numbers`,true,'Targeting friends and asking for numbers is typical impersonation.'],
+[`It has fewer followers than Alex`,false,'New real accounts have few followers too.'],
+[`Sam says it "feels weird"`,false,'A feeling is a reason to check, not proof.']]},
+{h:'Challenge 4 (2 of 3)',intro:'What should Alex do FIRST?',single:true,items:[
+[`Message the account and demand they stop`,false,'Engaging can escalate things and warns them to delete evidence.'],
+[`Do not reply. Keep the evidence and tell a trusted adult`,true,'Not engaging keeps Alex safe, and an adult can help with reporting.'],
+[`Post publicly that the account is fake and name who Alex thinks is behind it`,false,'Accusing without proof can hurt someone innocent.'],
+[`Delete Alex's own account to be safe`,false,'It does not remove the fake account and loses evidence.']]},
+{h:'Challenge 4 (3 of 3)',intro:'What should Alex preserve before reporting?',items:[
+[`Screenshots of the fake profile showing the username and web address`,true,'Platforms and adults need to see exactly which account it is.'],
+[`The messages it sent to friends, with dates`,true,'Shows what it did and when.'],
+[`The names of friends who received messages`,true,'They can confirm what happened.'],
+[`A link or ID for the fake account`,true,'It lets the platform find the right account.'],
+[`Alex's password`,false,'Never share passwords. A report never needs one.'],
+[`Delete the messages so nobody sees them`,false,'Deleting destroys evidence.'],
+[`Reply to see what the account wants`,false,'Replying can put Alex and friends at more risk.']]}],
+c5:[{h:'Challenge 5: The deleted post (1 of 2)',intro:`Alex deletes the match-day photo. A friend's message says "I screenshotted that pic lol", and the club page reposted it last year. Does deleting the original post guarantee nobody else can access it?`,single:true,items:[
+[`Yes. Once deleted, it is gone from the internet`,false,'Deleting removes your copy only.'],
+[`No. Friends may have screenshotted or saved it, the club page may have reposted it, and copies can linger in caches and backups`,true,'Most accurate. Deleting still stops new people seeing the original.'],
+[`No. Deleting never changes anything`,false,'Too extreme. Deleting does stop new views of your original post.'],
+[`Yes, if it is deleted within 24 hours`,false,'No time limit guarantees removal. A screenshot takes a second.']]},
+{h:'Challenge 5 (2 of 2)',intro:'Which copies could still exist after deleting?',items:[
+[`A screenshot on a friend's phone`,true,'Anyone can capture it in a second.'],
+[`The club page's repost`,true,'Reposts are separate copies the original owner does not control.'],
+[`A copy saved to someone's photo library`,true,'Saved files stay on their device.'],
+[`A search engine's saved preview, for a while`,true,'Caches can linger after deletion.'],
+[`Nothing, because all copies vanish automatically`,false,'Nothing deletes other people\'s copies.']]}]};
+const FPDONE={c1:'You separated real risks from harmless details, and gave reasons.',c2:'You separated what the evidence shows from what is only a guess.',c4:'You spotted impersonation, chose a safe first step and know what to preserve.',c5:'Deleting limits new views, but it cannot recall copies. Think before you post.'};
+function fpStart(id){const st=FPT[id];let i=0;const nx=()=>{if(i<st.length)fpChoice(st[i++],nx);else{FP()[id]=1;save();hudUpd();ub(`<div class="fb"><b>Task complete.</b> ${FPDONE[id]}</div><button class="b" onclick="uClose()">Back to the room</button>`)}};nx()}
+/* evidence board: connect the clues */
+const BN=[['pr2','Username|has 2012'],['pr3','Bio: school|and club'],['pr5','Birthday|3 March'],['ac1','Comment: Thu|6pm Dunmore Pk'],['ms1','Chat: training|Thu 6pm'],['ac2','Review: pizza|near my house'],['ph_gate','Photo: gate|number 21'],['ph_bus','Photo: bus sign|Maple Row'],['ph_cap','Photo: home|alone till 6'],['ms2','Chat: party at|21 Maple Row'],['ac3','Comment: dog|Biscuit'],['ph3','Photo: dog tag|BISCUIT'],['ms3','Chat: password|biscuit2012'],['ac5','Results page:|Alex R. U13']];
+const LK=[['pr3','ac1','A Kilbrook Rovers player who is at Dunmore Park on Thursdays around 6pm.'],['ac1','ms1','Two sources agree: Thursday 6pm at Dunmore Park. Anyone could predict where Alex will be.'],['ph_gate','ph_bus','The house with number 21 near the Route 12 stop on Maple Row.'],['ph_gate','ac2','Alex lives close to Maple Row Pizza: the review and the gate number narrow it down.'],['ph_cap','ph_gate','That Tuesday, Alex was home alone at number 21 until about 6pm.'],['ms2','ph_gate','The party message confirms the address: 21 Maple Row, parents away till Sunday.'],['pr2','pr5','Birth date: 3 March 2012. Birth dates are used for passwords and security questions.'],['ac3','ms3','The password hint (biscuit2012) matches the dog\'s name plus the birth year: account takeover risk.'],['ph3','ms3','The dog tag confirms the dog\'s name, which is part of the shared password.'],['ac5','pr3','The full picture: Alex R., first year at Kilbrook Secondary, plays for Rovers U13. Enough to find or copy.']];
+let BS={first:null,links:[],msg:''};
+function boardR(){const ids=Object.keys(S.pins[6]||{}),P=i=>[100+(i%3)*200,52+(i/3|0)*82];
+let h='<p class="qn">Collect clues from the other objects. Tap one clue, then another, to connect them. Find at least 5 real connections.</p><svg viewBox="0 0 600 430" class="bd2" style="width:100%;background:linear-gradient(#b8874f,#9a6e3c);border-radius:10px;border:6px solid #4a2f17">';
+BS.links.forEach(l=>{const a=BN.findIndex(n=>n[0]===l[0]),b=BN.findIndex(n=>n[0]===l[1]),A=P(a),B=P(b);h+=`<line class="ln" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#c4382a" stroke-width="4"/>`});
+BN.forEach((n,i)=>{const [x,y]=P(i),have=ids.includes(n[0]),sel=BS.first===n[0],t=n[1].split('|');h+=`<g class="nd" data-n="${n[0]}" ${have?'tabindex="0" role="button"':''}><rect x="${x-88}" y="${y-28}" width="176" height="56" rx="4" fill="${have?'#fdf3c9':'#cdb98a'}" stroke="${sel?'#ff3b30':'#3b2817'}" stroke-width="${sel?4:2}"/><circle cx="${x}" cy="${y-28}" r="5" fill="#c4382a"/>${have?`<text x="${x}" y="${y-4}" text-anchor="middle" font-size="13" fill="#173C30" font-weight="700">${t[0]}</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="13" fill="#173C30">${t[1]}</text>`:`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" fill="#6b5a3a">? not collected yet</text>`}</g>`});
+h+='</svg>'+(BS.msg?`<div class="fb">${BS.msg}</div>`:'')+`<h3 style="margin-top:12px">What someone could work out (${BS.links.length} of ${LK.length})</h3>`+(BS.links.length?BS.links.map(l=>`<div class="note">${l[2]}</div>`).join(''):'<p>No connections yet.</p>')+(FP().c3?'<div class="fb"><b>Task complete.</b> Individually these posts look harmless. Together they reveal an address, a routine and a likely password.</div>':'')+'<button class="b ghost" id="brs">Clear links</button>';ub(h)}
+function bClick(id){const ids=Object.keys(S.pins[6]||{});if(!ids.includes(id)){BS.msg='Collect this evidence first. Look in the other objects.'}else if(!BS.first){BS.first=id;BS.msg=''}else if(BS.first===id){BS.first=null}else{const a=BS.first;BS.first=null;const k=LK.find(l=>(l[0]===a&&l[1]===id)||(l[0]===id&&l[1]===a));if(!k)BS.msg='Nothing in the evidence connects these two. Not every clue links.';else if(BS.links.some(x=>x[2]===k[2]))BS.msg='You already made this connection.';else{BS.links.push(k);BS.msg='Connection found!';sfx('win')}}
+if(BS.links.length>=5&&!FP().c3){FP().c3=1;save();hudUpd()}boardR()}
+function uClick(ev){const t=ev.target;let b=t.closest('.u-col');
+if(b){const id=b.dataset.e,p=S.pins[CURN];if(p[id])delete p[id];else{p[id]=1;sfx('ok');toast('Evidence collected')}save();uSync();hudUpd();return}
+if(b=t.closest('[data-v]')){FPV=b.dataset.v;ub(prof());uSync();return}
+if(b=t.closest('.zn')){znView(b.dataset.z);return}
+if(b=t.closest('[data-ph]')){phView(b.dataset.ph);return}
+if(b=t.closest('.nd')){bClick(b.dataset.n);return}
+if(t.closest('#brs')){BS={first:null,links:[],msg:''};boardR()}}
+/* environment art: digital forensics workspace */
+SC.forensic=()=>sv(`<defs><linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050e17"/><stop offset="1" stop-color="#0d2233"/></linearGradient><linearGradient id="fk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232b33"/><stop offset="1" stop-color="#0a0e12"/></linearGradient><linearGradient id="fs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c5f8a"/><stop offset="1" stop-color="#0c2a43"/></linearGradient><radialGradient id="fv" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient><radialGradient id="fl2"><stop offset="0" stop-color="#ffd28a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd28a" stop-opacity="0"/></radialGradient></defs><rect width="800" height="480" fill="url(#fw)"/>`
++Array.from({length:14},(_,i)=>`<circle cx="${430+rnd(i+3)*340}" cy="${20+rnd(i+21)*60}" r="${5+rnd(i)*9}" fill="${['#E7B85C','#8CCFE0','#ff9d5c'][i%3]}" opacity=".4" filter="url(#bk)"/>`).join('')
++[0,1,2].map(i=>`<rect x="${270+i*150}" y="28" width="132" height="76" rx="4" fill="#07141f" stroke="#274a63" stroke-width="3"/><rect x="${278+i*150}" y="36" width="116" height="60" fill="#0e2c44"/>${[0,1,2,3,4].map(j=>`<rect x="${284+i*150}" y="${42+j*10}" width="${40+rnd(i*7+j)*60}" height="4" fill="#8CCFE0" opacity=".55"/>`).join('')}`).join('')
++`<rect x="40" y="60" width="170" height="190" fill="#b8874f" stroke="#4a2f17" stroke-width="7"/><rect x="58" y="78" width="46" height="38" fill="#f6f2e6" transform="rotate(-4 80 97)"/><rect x="122" y="74" width="46" height="38" fill="#f6f2e6" transform="rotate(3 145 93)"/><rect x="72" y="150" width="50" height="40" fill="#fdf3c9" transform="rotate(4 97 170)"/><rect x="136" y="156" width="50" height="40" fill="#f6f2e6" transform="rotate(-3 160 176)"/><path d="M82 82 146 80 98 156 162 160 82 82" stroke="#c4382a" stroke-width="2" fill="none"/>`
++`<rect x="190" y="120" width="420" height="150" fill="#3a8ad0" opacity=".18" filter="url(#bk2)"/><rect x="205" y="128" width="180" height="125" rx="5" fill="#0a0d10" stroke="#3a4650" stroke-width="3"/><rect x="213" y="136" width="164" height="105" fill="url(#fs)"/><circle cx="240" cy="162" r="15" fill="#d9a98a"/><rect x="262" y="152" width="90" height="6" fill="#cfe9f5" opacity=".85"/><rect x="262" y="166" width="70" height="5" fill="#cfe9f5" opacity=".6"/><rect x="224" y="190" width="140" height="8" fill="#cfe9f5" opacity=".45"/><rect x="224" y="206" width="110" height="8" fill="#cfe9f5" opacity=".45"/><path d="M280 253h24l5 20h-34z" fill="#2b333a"/>`
++`<rect x="425" y="128" width="180" height="125" rx="5" fill="#0a0d10" stroke="#3a4650" stroke-width="3"/><rect x="433" y="136" width="164" height="105" fill="#0c2236"/>${[0,1,2,3,4,5].map(i=>`<rect x="${440+(i%3)*52}" y="${144+(i/3|0)*48}" width="46" height="40" fill="hsl(${190+i*28},40%,${34+i*4}%)"/>`).join('')}<path d="M500 253h24l5 20h-34z" fill="#2b333a"/>`
++`<rect y="300" width="800" height="180" fill="url(#fk)"/><rect y="298" width="800" height="4" fill="#5b6b78" opacity=".6"/><rect x="250" y="340" width="190" height="22" rx="4" fill="#161b20" stroke="#303a43"/><rect x="460" y="344" width="28" height="16" rx="8" fill="#161b20"/>`
++`<g transform="rotate(-10 150 400)"><rect x="124" y="360" width="54" height="92" rx="9" fill="#050709" stroke="#7c8791" stroke-width="2"/><rect x="129" y="368" width="44" height="74" rx="4" fill="#12507a"/><rect x="134" y="376" width="26" height="10" rx="4" fill="#fff" opacity=".85"/><rect x="142" y="392" width="26" height="10" rx="4" fill="#E7B85C"/></g>`
++`<path d="M520 450h180l14 20H506z" fill="#aeb4ba"/><rect x="528" y="372" width="164" height="78" rx="5" fill="#0a0d10" stroke="#6a737c" stroke-width="2"/><rect x="535" y="379" width="150" height="64" fill="#10446a"/><rect x="544" y="388" width="70" height="5" fill="#cfe9f5" opacity=".8"/><rect x="544" y="400" width="96" height="5" fill="#cfe9f5" opacity=".55"/><rect x="544" y="412" width="60" height="5" fill="#cfe9f5" opacity=".55"/>`
++`<path d="M60 300v-60l30-30" stroke="#8a929a" stroke-width="5" fill="none"/><path d="M78 196l44 14-10 24-44-14z" fill="#222a30" stroke="#E7B85C" stroke-width="2"/><circle cx="100" cy="270" r="90" fill="url(#fl2)"/><rect width="800" height="480" fill="url(#fv)"/>`);
+SCM.forensic='forensic';SLOTS[5]=[];
+const OP=(o,pos)=>Object.assign(o,{pos});
+ENVD[6]={env:'forensic',lab:'DIGITAL FORENSICS ROOM',goal:`Work out what Alex's online activity reveals, and what the risks are.`,need:0,pills:['Profile','Photo','Clues','Fake account','Deleted post','Final'],
+gate:1,intro:`Alex (fictional, 13) believes their accounts are private. An investigation has been opened because someone found that Alex's online activity reveals far more than Alex realised. You have been assigned the case. Examine the profile, the photographs, the messages, the public activity records and the evidence board, then solve five challenges.`,
+objs:[OP(O('Social profile','pc',null,'Circle · @alex_rovers2012',[['Profile',prof],['Challenge 1: The profile','',()=>fpStart('c1')]]),[295,195]),
+OP(O('Photographs','pc',null,'Photo collection',[['Photos',photos],['Challenge 2: The photograph','',()=>fpStart('c2')],['Challenge 5: The deleted post','',()=>fpStart('c5')]]),[515,195]),
+OP(O('Messages','phone',null,'Messages',[['Rovers U13',CHAT.a],['Party',CHAT.b],['Sam',CHAT.c]]),[150,410]),
+OP(O('Activity records','pc',null,'Public activity and reports',[['Public activity',ACT],['Reported account',FAKE],['Challenge 4: The fake account','',()=>fpStart('c4')]]),[610,400]),
+OP(O('Evidence board','pc',null,'Digital evidence board · Challenge 3',[['Board','',boardR]]),[125,155])],
+tasks:[n=>fpChoice({h:`Final challenge: protect Alex's digital identity`,intro:`Recommend a practical set of changes. Tick every change that would genuinely reduce Alex's exposure. Leave out changes that would not help.`,after:'Good protection combines privacy settings, careful sharing, strong passwords and reporting.',items:[
+['Make the account fully private and review what strangers can still see',true,'Reduces what strangers see (privacy).'],
+['Change the username so it no longer contains the birth year',true,'Removes a clue used for passwords and identity theft.'],
+['Use a profile photo without the crest or shirt number',true,'Makes Alex harder to identify and copy (impersonation).'],
+['Hide the friends list and require approval for tags',true,'Stops strangers mapping Alex\'s friends and others exposing Alex.'],
+['Turn off location tags, and check photo backgrounds for signs, house numbers and uniforms',true,'Photos give away where Alex is and lives.'],
+['Change any reused password, never share passwords, and turn on 2-step verification',true,'The password hint leaked, and this prevents account takeover (identity theft).'],
+['Keep addresses and "parents away" details out of large group chats',true,'Big groups include people Alex does not know.'],
+['Report the fake account, keep the evidence and tell a trusted adult',true,'Impersonation needs reporting, with proof.'],
+['Ask the club page to remove or untag old photos, and delete risky old comments',true,'Reduces the long-term, searchable record (reputation).'],
+['Accept every friend request so the fake account matters less',false,'Accepting strangers increases exposure.'],
+['Post publicly: "My account was hacked, ignore!" with full details',false,'Over-sharing draws attention and gives away more.'],
+['Delete every account and never go online again',false,'Not realistic or necessary. The goal is safer use.'],
+['Do nothing, since deleted posts disappear anyway',false,'Deleted posts can survive as copies, and doing nothing leaves every risk.']]},n,h=>show(h))]};
+LV[6].act=null;
+LV[6].qs=[T(`A stranger knows Alex's birth date (3 March 2012) and dog's name (Biscuit). Which risk does this most directly create?`,['Damage to Alex\'s reputation','Someone could guess passwords or security answers (identity theft)','Alex will be teased for liking football'],1,'Pet names and birth dates are common passwords and security answers.'),
+T(`The fake account copied Alex's photos and messaged Alex's friends. What is this called?`,['Impersonation','A harmless mistake','Sharing too little'],0,'Impersonation can be used to scam friends or damage Alex\'s reputation.'),
+T(`Alex posted an unkind joke comment on a public page at 12. Who might see it in future?`,['Only friends, and only this week','Anyone who searches Alex\'s name, including schools, clubs and employers','Nobody after the post is deleted'],1,'Public content can be searched, copied and found years later. That is the long-term effect of sharing.'),
+T(`Which habit would have prevented the "home alone at number 21" problem?`,['Posting more often','Checking photo backgrounds and captions for places, times and who is home before posting','Using more emojis'],1,'The danger came from combining a photo, a caption and a routine.')];
+LV[6].post=function(fin){show(`<h2>Case file: what Alex's footprint exposed</h2><div class="note"><b>Who:</b> Alex R., about 13, Kilbrook Secondary, Rovers U13.</div><div class="note"><b>Where and when:</b> Dunmore Park on Thursdays around 6pm. A home near Maple Row, number 21, and a day when Alex was home alone.</div><div class="note"><b>Passwords and identity:</b> birth date 3 March 2012, the dog's name Biscuit, and a password hint (biscuit2012).</div><div class="note"><b>Copies:</b> a fake account copied Alex's photos. Deleted photos can survive as screenshots, reposts and caches.</div><h3>What to take away</h3><div class="help"><ol><li>Small details add up. Separate clues combine into addresses, routines and passwords.</li><li>Private settings help, but public items and other people's posts still count.</li><li>Never share passwords, even jokingly, and never reuse them.</li><li>If an account is copied: do not engage, save evidence, tell a trusted adult, report it.</li><li>Deleting does not guarantee removal. Think before you post.</li></ol></div><button class="b" id="fx">Finish the investigation</button>`);$('fx').onclick=fin};
+
+ctr();render();cl0();showSel();
+</script></body></html>
