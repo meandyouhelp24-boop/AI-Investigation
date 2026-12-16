@@ -94,6 +94,7 @@ const INV={
 const $=id=>document.getElementById(id), mobile=matchMedia('(pointer:coarse)').matches;
 const Q=new URLSearchParams(location.search),HUB=Q.get('hub')==='1',ACT=Q.get('act'),post=m=>{try{if(parent!==window)parent.postMessage(m,'*')}catch(e){}};
 let PAUSED=false,HUBDONE=new Set();
+if(!HUB&&!ACT&&parent===window){location.replace('index.html')}
 try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))throw 0}catch(e){post({type:'nogl'})}
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:!mobile,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
