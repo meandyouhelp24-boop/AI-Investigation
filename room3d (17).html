@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The AI Investigation – Detective Office (3D room)</title>
+<style>
+body.act canvas,body.act #hint,body.act #joy,body.act #tools,body.act #hud,body.act #pins,body.act #back,body.act #load,body.act #fx{display:none!important}
+
+:root{--g:#1a2028;--dg:#0a0d12;--c:#F3F0E8;--au:#E7B85C;--b:#8CCFE0}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070a;color:var(--c);font:15px/1.45 "Trebuchet MS",Verdana,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pin{position:fixed;left:0;top:0;transform:translate(-50%,-100%);display:none;background:rgba(10,13,18,.88);color:var(--au);border:1px solid var(--au);border-radius:20px;padding:6px 12px 6px 26px;font:700 12px "Courier New",monospace;letter-spacing:.06em;white-space:nowrap;box-shadow:0 0 14px rgba(231,184,92,.45);cursor:pointer}
+.pin::before{content:"";position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:var(--au);animation:pl 1.6s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(231,184,92,.8)}100%{box-shadow:0 0 0 12px rgba(231,184,92,0)}}
+#hint{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));text-align:center;font:12px "Courier New",monospace;letter-spacing:.07em;color:var(--b);text-shadow:0 1px 4px #000;pointer-events:none}
+#joy{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:rgba(10,13,18,.55);border:2px solid rgba(231,184,92,.7);touch-action:none;display:none}
+#knob{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:rgba(231,184,92,.85)}
+@media (pointer:coarse){#joy{display:block}}
+.btn{background:var(--au);color:#15130c;border:0;border-radius:10px;padding:11px 18px;font:700 14px "Trebuchet MS",sans-serif;cursor:pointer}
+.btn.ghost{background:rgba(10,13,18,.85);color:var(--au);border:1px solid var(--au)}
+#back{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:none;z-index:6}
+#tools{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+#tools .btn{padding:9px 12px}
+#panel{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,560px);max-height:62vh;overflow:auto;background:rgba(10,13,18,.95);border:1px solid var(--au);border-radius:14px;padding:16px;display:none;z-index:5;-webkit-user-select:text;user-select:text}
+#panel h3{margin:0 0 2px;color:var(--au);font:700 22px Georgia,serif}
+#panel .sub{font:11px "Courier New",monospace;color:var(--b);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+#panel input{font:700 18px "Courier New",monospace;width:7em;padding:8px;border-radius:8px;border:1px solid var(--au);background:#0b0f14;color:var(--c);letter-spacing:.3em;text-align:center}
+#panel iframe{width:100%;height:46vh;border:1px solid var(--au);border-radius:8px;background:#fff}
+#load{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,var(--g),#05070a 75%);display:grid;place-items:center;text-align:center;z-index:9;padding:20px}
+#load h1{font:700 clamp(26px,7vw,46px) Georgia,serif;letter-spacing:.1em;text-transform:uppercase;color:var(--au);margin:0 0 6px}
+#bar{height:6px;width:min(70vw,320px);margin:14px auto;background:#0b0f14;border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--au);transition:width .2s}
+#credits{position:fixed;inset:0;background:rgba(5,7,10,.96);display:none;z-index:10;padding:24px;overflow:auto;-webkit-user-select:text;user-select:text}
+#credits a{color:var(--b)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 45%,transparent 40%,rgba(0,0,0,.6) 100%)}
+#fx::after{content:"";position:absolute;inset:-50%;opacity:.09;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr .6s steps(4) infinite}
+@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-30px,20px)}50%{transform:translate(25px,-35px)}75%{transform:translate(-20px,-15px)}}
+#hud{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));font:700 12px "Courier New",monospace;color:#ff5a4d;letter-spacing:.12em;z-index:4;text-align:right;text-shadow:0 0 8px #000;pointer-events:none}#hud small{display:block;color:var(--b);font-weight:400}
+#pic{position:fixed;inset:0;z-index:8;background:rgba(5,7,10,.97);display:none;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));-webkit-user-select:none}
+#pic h2{margin:0;color:var(--au);font:700 20px Georgia,serif;letter-spacing:.05em;text-transform:uppercase}#pic .st{font:12px "Courier New",monospace;color:var(--b);margin:2px 0 10px;letter-spacing:.08em}
+#pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:980px;margin:0 auto}@media (max-width:640px){#pg{grid-template-columns:1fr}}
+.pc{position:relative;border:3px solid #3a4350;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}.pc img{display:block;width:100%;height:38vh;object-fit:contain}
+@media (min-width:641px){.pc img{height:52vh}}
+.pc b{position:absolute;left:8px;top:8px;background:rgba(5,7,10,.85);color:var(--au);padding:3px 9px;border-radius:12px;font:700 12px "Courier New",monospace}
+.pc .zm{position:absolute;right:8px;top:8px;background:rgba(5,7,10,.85);color:var(--c);border:1px solid var(--au);border-radius:50%;width:34px;height:34px;font-size:16px}
+.pc.ok{border-color:#4cd27a}.pc.no{border-color:#ff5a4d}.pc .tag{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:6px;font:700 13px "Courier New",monospace;background:rgba(0,0,0,.75)}
+#pfb{max-width:980px;margin:12px auto 0;background:rgba(10,13,18,.95);border:1px solid var(--au);border-radius:12px;padding:12px;display:none}
+#zv{position:fixed;inset:0;z-index:9;background:#000;display:none;overflow:auto}#zv img{width:230vw;max-width:none;display:block}#zv button{position:fixed;right:12px;top:12px;z-index:10}
+.g4{grid-template-columns:1fr 1fr!important}.g4 .pc img{height:26vh}@media (min-width:641px){.g4 .pc img{height:34vh}}
+.pin.hot{background:#E7B85C;color:#15130c;box-shadow:0 0 24px rgba(231,184,92,.95);font-size:14px;animation:hot 1s infinite;z-index:3}.pin.hot::before{background:#15130c}@keyframes hot{0%,100%{transform:translate(-50%,-100%) scale(1)}50%{transform:translate(-50%,-100%) scale(1.12)}}
+.pin.tap{filter:brightness(1.6)}
+#guide{position:fixed;left:50%;top:calc(46px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(92vw,520px);background:rgba(10,13,18,.95);border:2px solid var(--au);border-radius:12px;padding:10px 12px;color:var(--c);z-index:5;display:none;font-size:14px;line-height:1.4;box-shadow:0 0 18px rgba(231,184,92,.4)}#guide button{margin-left:10px;background:transparent;color:var(--au);border:1px solid var(--au);border-radius:8px;padding:2px 9px;cursor:pointer}
+#choose{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,380px);background:rgba(10,13,18,.97);border:1px solid var(--au);border-radius:14px;padding:16px;z-index:7;display:none;color:var(--c)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="hint">Drag to look · Joystick / WASD to walk · Tap a glowing label to investigate</div>
+<div id="pins"></div><div id="fx"></div><div id="hud">● REC <span id="clk">23:40:00</span><small>INVESTIGATIONS 0 / 5</small></div>
+<div id="joy"><div id="knob"></div></div>
+<button class="btn ghost" id="back">← Back to the room</button>
+<div id="tools"><button class="btn ghost" id="bright" title="Brightness">☀ Light</button><button class="btn ghost" id="cr">Credits</button></div>
+<div id="panel"></div><div id="guide"></div><div id="choose"></div><div id="pic"></div><div id="zv"><button class="btn">✕ Close</button><img alt=""></div>
+<div id="load"><div><h1>The AI Investigation</h1><div style="color:var(--b);font:13px 'Courier New',monospace;letter-spacing:.12em">DETECTIVE OFFICE · 1994 · 23:40</div><div id="bar"><i></i></div><div id="lt">Loading the office…</div><button class="btn" id="enter" style="display:none">Enter the office</button><p id="lerr" style="color:#ff9d8a;font-size:13px"></p></div></div>
+<div id="credits"><h2 style="color:var(--au);font-family:Georgia">Credits</h2>
+<p><b>Noir</b> by daniilzaharov871 (Sketchfab) – <a href="https://sketchfab.com/3d-models-noir-f479fada84c54a4e897cc8b6fa560355" target="_blank" rel="noopener">source</a> – licence CC-BY 4.0. Recoloured and scaled.</p>
+<p><b>Executive Desk</b> by Zsky (Sketchfab) – ⚠ add the licence + link from its Sketchfab page here before publishing.</p>
+<p><b>PSX – Cork/Evidence Board 2</b> by Kasujin – CC-BY 4.0 – <a href="https://sketchfab.com/3d-models-psx-corkevidence-board-2-5eafc1f0e7014b28b0d8a484cb4dddd9" target="_blank" rel="noopener">source</a><br><b>Vintage Lamp</b> by Josh Smith (Yoshiboy721) – CC-BY 4.0 – <a href="https://sketchfab.com/3d-models-vintage-lamp-feff08d47f5e40708c9e9ee48a221b0a" target="_blank" rel="noopener">source</a><br><b>Chandelier</b> by Faheem Yusuf (FameProductions) – CC-BY 4.0 – <a href="https://sketchfab.com/3d-models-chandelier-66b536be170d42d7a8aac5992977ec11" target="_blank" rel="noopener">source</a><br><b>Window and Curtains</b> by lucaboechat – CC-BY 4.0 – <a href="https://sketchfab.com/3d-models-window-and-curtains-dc1c31b02b0f45c18077411656fc6bda" target="_blank" rel="noopener">source</a><br>Textures were shrunk for mobile; models otherwise unchanged apart from scale.</p>
+<p><b>Office Chair</b> by CMHT Oculus (Sketchfab) – ⚠ add its licence + link before publishing.</p>
+<p><b>Real voice recordings</b> (Adi Roche, Carel Stolker, Andrew Sachs) – ⚠ add the source and licence for each before publishing.</p>
+<p>Computer, telephone, tablet, lamp, magnifying glass, case files, filing cabinets, evidence board and night sky are built in code (no download).</p>
+<p>Engine: three.js (MIT).</p><button class="btn" id="crx">Close</button></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+/* ================= SETTINGS – edit here ================= */
+const FILES={shell:'models-noir.glb',desk:'models-executive_desk.glb',chair:'models-office_chair.glb',board:'models-evidence_board.glb',lamp:'models-desk_lamp.glb',chand:'models-chandelier.glb',window:'models-window_curtains.glb'};
+const CHAIR_ROT=0,BOARD_ROT=0,WIN_ROT=0; // if a model faces the wrong way, set to Math.PI (or Math.PI/2)
+const SHELL_SCALE=0.4;                    // office model is oversized; 0.4 makes the ceiling 3 m
+const DESK={pos:[-.95,0,.2],rotY:90};     // desk faces +x (sitter looks at the evidence board). Wrong way round? use rotY:-90
+const PAL={g:0x1a2028,dg:0x0a0d12,cream:0xF3F0E8,gold:0xE7B85C,blue:0x8CCFE0};
+/* Investigation content. Connect to the main game later: listen for the 'room:open' event
+   (window.addEventListener('room:open',e=>e.detail.id)) or set url:'your-page.html' to load it inside the panel. */
+const INV={
+ computer:{title:'Computer',sub:'Investigation terminal',text:'Choose an activity: single texts, or the 3-level chat challenge. Look for clues, not magic detectors.',url:null},
+ board:{title:'Evidence board',sub:'Picture investigation',text:'Round 1: spot the AI picture in each pair. Round 2: find the one real photo among several.',url:null},
+ phone:{title:'Telephone',sub:'Voice investigation',text:'Voicemails are waiting. Is each voice real, or a clone? Listen and decide.',url:null},
+ tablet:{title:'Tablet',sub:'Video investigation',text:'Security footage and video clips. Real, or a deepfake?',url:null},
+ drawer:{title:'Locked evidence drawer',sub:'Clue & evidence',text:'The drawer is locked with a 4-digit code.',lock:{code:'1994',hint:'Hint: the year on the case file.'},
+   open:'Inside: a cassette tape, a torn photo and a note – "Trust the source, not the screen."'},
+ files:{title:'Case files',sub:'Clue',text:'Three manila folders. The top one is stamped 1994 – CONFIDENTIAL.'},
+ lens:{title:'Magnifying glass',sub:'Clue',text:'Look closer: real photos have consistent shadows and fine detail. AI images often do not.'},
+ cabinet:{title:'Filing cabinets',sub:'Archive',text:'Old case archives. Locked until the main game connects them.'}
+};
+
+/* ================= renderer / scene ================= */
+const $=id=>document.getElementById(id), mobile=matchMedia('(pointer:coarse)').matches;
+const Q=new URLSearchParams(location.search),HUB=Q.get('hub')==='1',ACT=Q.get('act'),post=m=>{try{if(parent!==window)parent.postMessage(m,'*')}catch(e){}};
+let PAUSED=false,HUBDONE=new Set();
+if(!HUB&&!ACT&&parent===window){location.replace('index.html')}
+try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))throw 0}catch(e){post({type:'nogl'})}
+const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:!mobile,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.5;R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(PAL.dg);scene.fog=new THREE.Fog(0x05070a,4,10);
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.18;
+const cam=new THREE.PerspectiveCamera(68,1,.05,40);
+function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+const M=(c,r=.6,m=0,x={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...x});
+const box=(w,h,d,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m};
+const cyl=(rt,rb,h,mat,x=0,y=0,z=0,s=20)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m};
+const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ================= loading ================= */
+const lm=new THREE.LoadingManager();
+lm.onProgress=(u,i,n)=>{$('bar').firstChild.style.width=(i/n*100)+'%'};
+const gl=new GLTFLoader(lm);
+const load=f=>new Promise(r=>gl.load(f,g=>r(g),undefined,()=>r(null)));
+const place=new THREE.Group();scene.add(place);
+const hits=[],pins=[];
+
+/* ================= shell room ================= */
+function fallbackRoom(){ // used only if detective_office.glb is missing
+  const w=M(PAL.g,.9),f=M(0x5a3b22,.6);const fl=box(4.2,.05,4.2,f,0,-.025,0);scene.add(fl);
+  [[0,1.5,-2.1,4.2,3,.05],[0,1.5,2.1,4.2,3,.05],[-2.1,1.5,0,.05,3,4.2],[2.1,1.5,0,.05,3,4.2]].forEach(a=>scene.add(box(a[3],a[4],a[5],w,a[0],a[1],a[2])))}
+const ceil=box(4.3,.05,4.3,M(PAL.dg,.95),0,3.02,0);scene.add(ceil);
+
+/* night sky behind the window (right wall) */
+const sky=tex(512,768,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#050c14');gr.addColorStop(1,'#10263a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<90;i++){g.fillStyle=`rgba(243,240,232,${rnd(.3,.9)})`;g.fillRect(rnd(0,w),rnd(0,h*.45),1.5,1.5)}
+ g.fillStyle='#F3F0E8';g.shadowColor='#8CCFE0';g.shadowBlur=40;g.beginPath();g.arc(390,110,30,0,7);g.fill();g.shadowBlur=0;
+ for(let x=0;x<w;x+=46){const bh=rnd(120,300),bw=40;g.fillStyle='#07121a';g.fillRect(x,h-bh,bw,bh);for(let k=0;k<bh/22;k++)for(let j=0;j<3;j++)if(Math.random()<.35){g.fillStyle=Math.random()<.8?'#E7B85C':'#8CCFE0';g.fillRect(x+6+j*12,h-bh+8+k*20,6,9)}}});
+const skyW=tex(1024,640,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#050c14');gr.addColorStop(1,'#10263a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<120;i++){g.fillStyle=`rgba(243,240,232,${rnd(.3,.9)})`;g.fillRect(rnd(0,w),rnd(0,h*.45),1.5,1.5)}
+ g.fillStyle='#F3F0E8';g.shadowColor='#8CCFE0';g.shadowBlur=40;g.beginPath();g.arc(780,110,28,0,7);g.fill();g.shadowBlur=0;
+ for(let x=0;x<w;x+=62){const bh=rnd(90,260),bw=54;g.fillStyle='#07121a';g.fillRect(x,h-bh,bw,bh);for(let k=0;k<bh/22;k++)for(let j=0;j<4;j++)if(Math.random()<.35){g.fillStyle=Math.random()<.8?'#E7B85C':'#8CCFE0';g.fillRect(x+6+j*12,h-bh+8+k*20,6,9)}}});
+const oldWinG=new THREE.Group();scene.add(oldWinG);
+function arch(){const sh=new THREE.Shape();sh.moveTo(-.5,0);sh.lineTo(.5,0);sh.lineTo(.5,.65);sh.absarc(0,.65,.5,0,Math.PI,false);sh.lineTo(-.5,0);const g=new THREE.ShapeGeometry(sh,24),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)+.5,p.getY(i)/1.15);return g}
+const win=new THREE.Mesh(arch(),new THREE.MeshBasicMaterial({map:sky,toneMapped:false,fog:false}));win.position.set(2.11,1.05,.38);win.rotation.y=-Math.PI/2;scene.add(win);
+const rainT=tex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<70;i++){const x=rnd(0,w),y=rnd(0,h),l=rnd(14,40);g.strokeStyle=`rgba(190,225,245,${rnd(.25,.6)})`;g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y+l);g.stroke()}for(let i=0;i<30;i++){g.fillStyle='rgba(200,230,245,.4)';g.beginPath();g.arc(rnd(0,w),rnd(0,h),rnd(1,2.5),0,7);g.fill()}});rainT.wrapS=rainT.wrapT=THREE.RepeatWrapping;rainT.repeat.set(2,3);
+const rain=new THREE.Mesh(arch(),new THREE.MeshBasicMaterial({map:rainT,transparent:true,opacity:.7,toneMapped:false,fog:false,depthWrite:false}));rain.position.set(2.09,1.05,.38);rain.rotation.y=-Math.PI/2;scene.add(rain);window.rainT=rainT;
+const wd=M(0x2a1a0e,.6);[[.025,1.15,.03,2.08,1.62,.38],[.025,.03,1,2.08,1.4,.38],[.025,.03,1,2.08,1.8,.38],[.03,.04,1.08,2.08,2.2,.38],[.03,1.2,.04,2.08,1.62,-.14],[.03,1.2,.04,2.08,1.62,.9]].forEach(a=>oldWinG.add(box(a[0],a[1],a[2],wd,a[3],a[4],a[5])));
+function curtain(z){const g=new THREE.Group(),c=M(0xd9cfb4,.95);for(let i=0;i<7;i++){const f=box(.05,1.75,.07,c,2.0+(i%2)*.04,1.65,z+(i-3)*.05);f.scale.y=1-Math.abs(i-3)*.015;g.add(f)}g.add(box(.03,.03,.5,M(0x2a1a0e,.5),1.98,2.55,z));return g}
+oldWinG.add(curtain(-.3),curtain(1.06));
+
+/* ================= evidence board (left wall) ================= */
+const boardTex=tex(1024,640,(g,w,h)=>{g.fillStyle='#a8774a';g.fillRect(0,0,w,h);for(let i=0;i<6000;i++){g.fillStyle=`rgba(${50+Math.random()*60|0},30,8,.16)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+ const P=[[150,150,-4],[400,120,3],[670,150,-3],[880,140,5],[260,420,4],[560,430,-5],[830,420,3]];
+ g.strokeStyle='#c4382a';g.lineWidth=3;g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y-70):g.moveTo(x,y-70));g.lineTo(150,80);g.stroke();
+ P.forEach(([x,y,r],i)=>{g.save();g.translate(x,y);g.rotate(r*Math.PI/180);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-66,-80,140,170);
+  if(i%3==2){g.fillStyle='#f3e8a8';g.fillRect(-70,-85,140,150);g.fillStyle='#333';g.font='18px "Courier New"';['WHO WAS','THERE AT','23:40?'].forEach((t,k)=>g.fillText(t,-58,-40+k*26))}
+  else{g.fillStyle='#f6f2e6';g.fillRect(-70,-85,140,170);const gr=g.createLinearGradient(0,-75,0,40);gr.addColorStop(0,'#2f5368');gr.addColorStop(1,'#101a20');g.fillStyle=gr;g.fillRect(-60,-75,120,115);g.fillStyle='#0b1216';g.beginPath();g.arc(0,-30,26,0,7);g.fill();g.fillRect(-38,0,76,40)}
+  g.fillStyle='#d9503f';g.beginPath();g.arc(0,-82,7,0,7);g.fill();g.restore()});
+ g.fillStyle='#d9503f';g.font='bold 40px "Courier New"';g.fillText('REAL or AI?',700,600)});
+const board=new THREE.Group();
+board.add(box(2.0,1.3,.05,M(0x3a2412,.7),0,0,-.03));
+const bp=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.19),M(0xffffff,.95,0,{map:boardTex}));bp.receiveShadow=true;board.add(bp);
+board.position.set(-2.04,1.6,.2);board.rotation.y=Math.PI/2;scene.add(board);
+
+/* ================= hit areas + labelled pins ================= */
+function reg(id,label,parent,w,h,d,x,y,z,view,dir){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);parent.add(m);m.userData={id,view,dir};hits.push(m);
+  const b=document.createElement('button');b.className='pin';b.textContent=label;b.onclick=()=>openUp(m);$('pins').appendChild(b);pins.push({m,b});return m}
+board.updateMatrixWorld(true);
+
+/* ================= built props ================= */
+function computer(){const g=new THREE.Group(),bg=M(0xd8d0b8,.55);
+ const scr=tex(256,192,(c,w,h)=>{c.fillStyle='#07141c';c.fillRect(0,0,w,h);c.fillStyle='#8CCFE0';c.font='13px "Courier New"';
+  ['> AI INVESTIGATION v1.0','> CASE #1994-07','> LOADING PROFILES...','> 3 SUSPECTS FOUND','> 2 FILES FLAGGED: AI?','','> OPEN INVESTIGATION_'].forEach((t,i)=>c.fillText(t,12,26+i*20));
+  for(let y=0;y<h;y+=3){c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,y,w,1)}});
+ g.add(box(.3,.03,.24,bg,0,.015,0),box(.1,.06,.1,bg,0,.06,0),box(.42,.36,.07,bg,0,.27,0),box(.30,.26,.30,bg,0,.27,-.17));
+ const s=new THREE.Mesh(new THREE.PlaneGeometry(.33,.26),new THREE.MeshBasicMaterial({map:scr,toneMapped:false}));s.position.set(0,.28,.036);g.add(s);
+ const kb=box(.42,.025,.15,bg,0,.012,.33);kb.rotation.x=.06;g.add(kb);g.add(box(.38,.01,.1,M(0x6b665a,.8),0,.027,.335).rotateX(.06));
+ g.add(box(.2,.09,.4,bg,.4,.045,-.1));return g}
+function phone(){const g=new THREE.Group(),k=M(0x0e0e10,.25,.2);
+ g.add(box(.22,.07,.24,k,0,.035,0));const dial=cyl(.07,.07,.012,M(0xb9b4a6,.3,.6),0,.075,.01,24);g.add(dial);
+ [-.1,.1].forEach(x=>g.add(cyl(.028,.028,.04,k,x,.095,-.08)));
+ const hs=new THREE.Group();hs.add(box(.24,.03,.05,k,0,0,0),cyl(.035,.035,.04,k,-.11,.02,0),cyl(.035,.035,.04,k,.11,.02,0));hs.position.set(0,.115,-.07);g.add(hs);return g}
+function tablet(){const g=new THREE.Group(),sc=tex(256,180,(c,w,h)=>{c.fillStyle='#10303a';c.fillRect(0,0,w,h);c.fillStyle='#8CCFE0';c.beginPath();c.moveTo(100,60);c.lineTo(100,120);c.lineTo(155,90);c.fill();c.fillStyle='#E7B85C';c.fillRect(14,150,228,6);c.fillStyle='#F3F0E8';c.fillRect(14,150,90,6)});
+ const t=new THREE.Group();t.add(box(.24,.012,.17,M(0x15191d,.3,.5)));const s=new THREE.Mesh(new THREE.PlaneGeometry(.22,.15),new THREE.MeshBasicMaterial({map:sc,toneMapped:false}));s.rotation.x=-Math.PI/2;s.position.y=.007;t.add(s);
+ t.rotation.x=.9;t.position.set(0,.1,0);g.add(t,box(.2,.01,.1,M(0x333,.5,.5),0,.005,.05));return g}
+function lamp(){const g=new THREE.Group(),br=M(0xb08a3a,.3,.9);g.add(cyl(.07,.08,.02,br,0,.01,0),cyl(.012,.012,.3,br,0,.16,0));
+ const sh=new THREE.Mesh(new THREE.CylinderGeometry(.06,.075,.2,20,1,true,0,Math.PI),M(0x2f6b45,.25,.3,{side:2,emissive:0x1f5a38,emissiveIntensity:.6}));sh.rotation.set(0,0,Math.PI/2);sh.rotation.order='XYZ';sh.position.set(0,.34,0);sh.rotation.z=Math.PI/2;sh.rotation.y=Math.PI/2;sh.castShadow=false;g.add(sh);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.03,12,12),new THREE.MeshBasicMaterial({color:0xffe2a0}));bulb.position.set(0,.31,0);g.add(bulb);return g}
+function magnifier(){const g=new THREE.Group(),br=M(0x2b1a10,.5);const r=new THREE.Mesh(new THREE.TorusGeometry(.055,.008,8,24),M(0xb08a3a,.3,.9));r.rotation.x=Math.PI/2;r.position.set(0,.012,-.06);
+ const gl=new THREE.Mesh(new THREE.CircleGeometry(.055,24),new THREE.MeshPhysicalMaterial({color:0xcfe9f0,transparent:true,opacity:.35,roughness:0,metalness:0}));gl.rotation.x=-Math.PI/2;gl.position.set(0,.012,-.06);
+ const h=cyl(.01,.012,.13,br,0,.012,.045);h.rotation.x=Math.PI/2;g.add(r,gl,h);return g}
+function files(){const g=new THREE.Group(),cols=[0xd2b77a,0xc9ad6e,0xdcc48c];cols.forEach((c,i)=>{const f=box(.31,.012,.23,M(c,.9),0,.006+i*.013,0);f.rotation.y=(i-1)*.12;g.add(f);const tab=box(.09,.012,.03,M(c,.9),-.1,.006+i*.013,-.125);tab.rotation.y=(i-1)*.12;g.add(tab)});
+ const st=box(.1,.003,.06,M(0xc4382a,.6),.03,.045,.02);st.rotation.y=.2;g.add(st);return g}
+function cabinet(){const g=new THREE.Group(),m=M(0x4b5b54,.45,.5);g.add(box(.5,1.3,.6,m,0,.65,0));
+ for(let i=0;i<4;i++){g.add(box(.46,.28,.02,M(0x58695f,.4,.5),0,.2+i*.31,.31),box(.14,.02,.03,M(0xb9b4a6,.3,.8),0,.28+i*.31,.335),box(.1,.05,.005,M(PAL.cream,.8),0,.2+i*.31+.07,.322))}return g}
+
+/* ================= lights ================= */
+scene.add(new THREE.HemisphereLight(0x7a6a55,0x1a1208,.35));
+const ceilL=new THREE.PointLight(0xffc98a,1.1,7,2);ceilL.position.set(0,2.7,.2);scene.add(ceilL);
+const tableL=new THREE.PointLight(0xffb55a,2.4,3,2);tableL.position.set(.7,1.2,.1);scene.add(tableL);
+const slat=tex(256,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#fff';for(let y=6;y<h;y+=26)g.fillRect(0,y,w,12)});
+const moon=new THREE.SpotLight(0x7fb4d0,35,8,.6,.5,1.4);moon.position.set(1.95,2.0,.38);moon.target.position.set(-.6,.2,.38);moon.map=slat;moon.castShadow=true;moon.shadow.mapSize.set(512,512);moon.shadow.camera.near=.15;scene.add(moon,moon.target);
+const bl=new THREE.SpotLight(0xffd08a,24,4.5,.9,.7,1.5);bl.castShadow=true;bl.shadow.mapSize.set(mobile?512:1024,mobile?512:1024);bl.shadow.bias=-.0005;scene.add(bl,bl.target);
+const bdL=new THREE.SpotLight(0xffe3b0,10,4,.8,.7,1.5);bdL.position.set(-1.3,2.7,.2);bdL.target.position.set(-2.04,1.6,.2);scene.add(bdL,bdL.target);
+const scrL=new THREE.PointLight(PAL.blue,1.5,2,2);scene.add(scrL);
+
+/* ================= assemble ================= */
+function chair(){const g=new THREE.Group(),gr=M(0x2f5a3c,.65),wd=M(0x4a2c16,.5);g.add(box(.48,.07,.46,gr,0,.46,0));const bk=box(.48,.48,.06,gr,0,.78,-.22);bk.rotation.x=-.12;g.add(bk);
+ [[-.22,-.2],[.22,-.2],[-.22,.2],[.22,.2]].forEach(a=>g.add(box(.04,.46,.04,wd,a[0],.23,a[1])));[-.25,.25].forEach(x=>{g.add(box(.04,.04,.4,wd,x,.66,0),box(.04,.2,.04,wd,x,.56,.15))});return g}
+function flatfile(){const g=new THREE.Group(),m=M(0x56705f,.55,.3);g.add(box(1.5,.85,.45,m,0,.425,0));for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=-.5+c*.5,y=.16+r*.27;g.add(box(.46,.24,.02,M(0x607c69,.5,.3),x,y,.23),box(.14,.015,.02,M(0xb08a3a,.3,.9),x,y+.02,.25),box(.08,.04,.004,M(PAL.cream,.9),x,y+.07,.242))}return g}
+function clock(){const g=new THREE.Group(),f=tex(128,128,(c,w,h)=>{c.fillStyle='#efe6cc';c.fillRect(0,0,w,h);c.strokeStyle='#222';c.lineWidth=3;for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(64+Math.sin(a)*50,64-Math.cos(a)*50);c.lineTo(64+Math.sin(a)*58,64-Math.cos(a)*58);c.stroke()}c.lineWidth=4;c.beginPath();c.moveTo(64,64);c.lineTo(64,24);c.moveTo(64,64);c.lineTo(94,76);c.stroke()});
+ g.add(new THREE.Mesh(new THREE.CircleGeometry(.14,32),new THREE.MeshBasicMaterial({map:f})));const r=new THREE.Mesh(new THREE.TorusGeometry(.14,.012,8,32),M(0x3a2412,.5));g.add(r);return g}
+function placeObj(o,g,x,y,z,ry=0){o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o}
+function fitModel(g,{h,w,d,top,center}){const o=g.scene,r=new THREE.Group();r.add(o);let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());
+ const k=h?h/s.y:w?w/s.x:d/Math.max(s.x,s.y,s.z);o.scale.multiplyScalar(k);b.setFromObject(o);const c=b.getCenter(new THREE.Vector3());
+ o.position.set(-c.x,top?-b.max.y:center?-c.y:-b.min.y,-c.z);o.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});return r}
+async function build(){
+ const KEYS=['shell','desk','chair','board','lamp','chand','window'],RES=await Promise.all(KEYS.map(k=>load(FILES[k]))),[shell,deskG,chG,bdG,lpG,chnG,wnG]=RES,miss=KEYS.filter((k,i)=>!RES[i]).map(k=>FILES[k]);
+ if(shell){shell.scene.scale.setScalar(SHELL_SCALE);shell.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const tn={wall_green:0x3d5c53,green_metal:0x8a6a2a}[o.material&&o.material.name];if(tn)o.material.color.set(tn);if(o.material&&o.material.transmission){o.material.transmission=0;o.material.transparent=true;o.material.opacity=.35}}});scene.add(shell.scene)}else{fallbackRoom();$('lerr').textContent='models-noir.glb not found – showing a simple room instead.'}
+ if(wnG){const w=fitModel(wnG,{h:2.2});w.traverse(m=>{if(m.isMesh)m.castShadow=false});w.position.set(1.98,.08,.4);w.rotation.y=-Math.PI/2+WIN_ROT;scene.add(w);
+  oldWinG.visible=false;if(shell)['Object_14','Object_34'].forEach(n=>{const o=shell.scene.getObjectByName(n);if(o)o.visible=false});
+  win.geometry=new THREE.PlaneGeometry(3.4,2.3);win.position.set(2.07,1.2,.4);win.material.map=skyW;rain.geometry=win.geometry;rain.position.set(2.065,1.2,.4)}
+ const D=new THREE.Group();D.position.set(...DESK.pos);D.rotation.y=DESK.rotY*Math.PI/180;scene.add(D);
+ if(deskG){deskG.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});D.add(deskG.scene)}else{D.add(box(2,.85,1,M(0x4a2f17,.5),0,.425,-.1));if(!shell)$('lerr').textContent+=' models-executive_desk.glb not found – using a simple desk.'}
+ const T=.85; // desk top height
+ const comp=placeObj(computer(),D,-.35,T,-.22),ph=placeObj(phone(),D,.62,T,-.12,-.3),tb=placeObj(tablet(),D,.12,T,.1,.25),lp=placeObj(lpG?fitModel(lpG,{h:.43}):lamp(),D,.82,T,-.42),
+  mg=placeObj(magnifier(),D,.28,T,.2,.6),cf=placeObj(files(),D,-.62,T,.22,.15);
+ bl.position.set(0,0,0);D.localToWorld(bl.position.set(.82,T+.32,-.42));bl.target.position.copy(D.localToWorld(new THREE.Vector3(.1,T,.05)));scrL.position.copy(D.localToWorld(new THREE.Vector3(-.35,T+.3,.0)));
+ // locked drawer: padlock on the lower-right drawer
+ const pad=new THREE.Group();pad.add(box(.05,.045,.02,M(PAL.gold,.3,.9)));const sh=new THREE.Mesh(new THREE.TorusGeometry(.018,.005,8,16,Math.PI),M(0xb9b4a6,.3,.9));sh.position.y=.022;pad.add(sh);
+ const led=new THREE.Mesh(new THREE.SphereGeometry(.007,8,8),new THREE.MeshBasicMaterial({color:0xff3b2f}));led.position.set(.03,.02,.012);pad.add(led);pad.position.set(.74,.45,.47);D.add(pad);
+ // filing cabinets on the right-hand wall, in front of the window wall
+ const C=new THREE.Group();placeObj(cabinet(),C,1.8,0,-.9,-Math.PI/2);placeObj(cabinet(),C,1.8,0,1.45,-Math.PI/2);scene.add(C);
+ placeObj(flatfile(),scene,-1.84,0,.2,Math.PI/2);const CG=chG?fitModel(chG,{h:1.0}):null,mk=()=>CG?CG.clone():chair();placeObj(mk(),scene,-.2,0,-.15,-Math.PI/2+CHAIR_ROT);placeObj(mk(),scene,-.2,0,.62,-Math.PI/2-.15+CHAIR_ROT);
+ if(bdG){const bm=fitModel(bdG,{w:1.9,center:true});bm.rotation.y=BOARD_ROT;board.children.forEach(c=>c.visible=false);board.add(bm)}
+ placeObj(clock(),scene,-2.05,2.15,1.6,Math.PI/2);
+ placeObj(cyl(.12,.1,.3,M(0x333a3a,.5,.6,{side:2}),0,.15,0,16),scene,-.3,.15,-.7,0);
+ for(let i=0;i<8;i++){const pg=new THREE.Mesh(new THREE.PlaneGeometry(.2,.28),M(0xe8dfc6,.95,0,{side:2}));pg.rotation.set(-Math.PI/2,0,rnd(0,6));pg.position.set(rnd(-.4,.1),.022,rnd(-.8,1.5));pg.receiveShadow=true;scene.add(pg)}
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.05,12,12),new THREE.MeshBasicMaterial({color:0xffe2a0}));bulb.position.set(0,2.85,.2);if(chnG){const ch=fitModel(chnG,{d:1.05,top:true});ch.position.set(0,3.0,.2);scene.add(ch);const cl=new THREE.PointLight(0xffc98a,2.2,5,2);cl.position.set(0,2.35,.2);scene.add(cl)}else scene.add(bulb);
+ const shaft=new THREE.Mesh(new THREE.ConeGeometry(1,2.8,28,1,true),new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.045,side:2,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));shaft.position.set(0,1.45,.2);scene.add(shaft);
+ scene.updateMatrixWorld(true);
+ // hit areas (generous for fingers)
+ reg('computer','COMPUTER',comp,.6,.55,.6,0,.3,0,{d:.85});
+ reg('phone','TELEPHONE',ph,.34,.2,.36,0,.1,0,{d:.55});
+ reg('tablet','TABLET · VIDEO',tb,.34,.2,.3,0,.1,0,{d:.55});
+ reg('lens','MAGNIFIER',mg,.2,.12,.2,0,.05,0,{d:.5});
+ reg('files','CASE FILES',cf,.36,.14,.3,0,.04,0,{d:.55});
+ reg('drawer','LOCKED DRAWER',D,.5,.3,.14,.74,.5,.44,{d:.85},new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),DESK.rotY*Math.PI/180));
+ reg('board','EVIDENCE BOARD',board,2,1.3,.1,0,0,.03,{d:1.55},new THREE.Vector3(1,0,0));
+ reg('cabinet','FILING CABINETS',C,.7,1.4,.7,1.8,.7,-.9,{d:1.5},new THREE.Vector3(-1,0,0));
+ const tl=new THREE.PointLight(PAL.blue,.9,1.3,2);tl.position.copy(D.localToWorld(new THREE.Vector3(.12,T+.2,.15)));scene.add(tl);
+ const N=mobile?80:160,ar=new Float32Array(N*3);for(let i=0;i<N;i++){ar[i*3]=rnd(-1.8,1.3);ar[i*3+1]=rnd(.7,2.4);ar[i*3+2]=rnd(-.9,1.6)}
+ const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(ar,3));dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xffe2b0,size:.012,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(dust);
+  if(HUB){reg('shelf','',scene,1.5,1.8,.5,.8,.95,-1.25,{d:1.4},new THREE.Vector3(0,0,1));
+  const mob=placeObj(smartphone(),D,.42,T,.3,-.25);reg('mobile','',mob,.2,.12,.26,0,.05,0,{d:.5});
+  const AM={computer:{n:1,c:[1],l:'CASE 2 · PICTURES'},tablet:{n:2,c:[2],l:'CASE 3 · VIDEOS'},phone:{n:3,c:[3],l:'CASE 4 · VOICES'},mobile:{n:4,c:[4],l:'CASE 5 · SCAMS'},files:{multi:[5,6],c:[5,6],l:'CASES 6 & 7 · CASE FILES'},shelf:{n:0,c:[0],l:'CASE 1 · UNDERSTANDING AI'},lens:{n:7,c:[7],l:'CASE 8 · THINK BEYOND AI'},drawer:{n:8,c:[8],l:'CASE 9 · FINAL'},board:{board:1,c:[],l:'EVIDENCE BOARD'},cabinet:{list:1,c:[],l:'CASE LIST'}};
+  hits.forEach(h=>{const a=AM[h.userData.id];if(a){h.userData.act=a;h.userData.cases=a.c}});
+  pins.forEach(p=>{const a=AM[p.m.userData.id];if(a){p.b.dataset.base=a.l;p.b.textContent=a.l}});
+  $('hint').textContent='Walk around the office. Tap a glowing object to open its investigation.';BUILT=true;applyProgress();applyTarget()}
+ $('lt').textContent=miss.length?'Ready. Missing files (using built-in versions): '+miss.join(', '):'Ready. All models loaded.';$('enter').style.display='inline-block';$('bar').style.display='none';
+}
+
+/* ================= camera, walking, looking ================= */
+let yaw=.82,pitch=-.2;const pos=new THREE.Vector3(-.1,1.55,1.5),goal=pos.clone();
+const BOX=[[-2.1,0,-.9,1.3],[.2,1.5,-.5,1.3]]; // x0,x1,z0,z1 blocked zones (desk, table+chair)
+function fit(p){p.x=Math.min(1.5,Math.max(-1.95,p.x));p.z=Math.min(1.85,Math.max(-1.0,p.z));
+ for(const[x0,x1,z0,z1]of BOX)if(p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1){const d=[p.x-x0,x1-p.x,p.z-z0,z1-p.z],m=Math.min(...d),i=d.indexOf(m);if(i==0)p.x=x0;else if(i==1)p.x=x1;else if(i==2)p.z=z0;else p.z=z1}}
+let busy=false,closeup=null,tween=null,ptr=null;const keys={},joy={x:0,y:0};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+const cv=$('c'),ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+cv.addEventListener('pointerdown',e=>{if(busy||closeup)return;ptr={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,mv:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!ptr)return;const dx=e.clientX-ptr.px,dy=e.clientY-ptr.py;ptr.px=e.clientX;ptr.py=e.clientY;if(Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y)>8)ptr.mv=true;if(ptr.mv){yaw+=dx*.005;pitch=Math.max(-1.1,Math.min(1.1,pitch+dy*.005))}});
+cv.addEventListener('pointerup',e=>{if(ptr&&!ptr.mv)tap(e);ptr=null});
+function tap(e){v2.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(hits,false)[0];if(h){openUp(h.object);return}
+ const p=ray.ray.origin.clone().addScaledVector(ray.ray.direction,(0-ray.ray.origin.y)/ray.ray.direction.y);if(ray.ray.direction.y<-.05){goal.set(p.x,1.55,p.z);fit(goal)}}
+// joystick
+const jy=$('joy'),kn=$('knob');let jid=null;
+const jset=e=>{const r=jy.getBoundingClientRect(),dx=e.clientX-(r.left+58),dy=e.clientY-(r.top+58),l=Math.min(1,Math.hypot(dx,dy)/48),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*l;joy.y=Math.sin(a)*l;kn.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`};
+jy.addEventListener('pointerdown',e=>{jid=e.pointerId;jy.setPointerCapture(jid);jset(e)});jy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jset(e)});
+['pointerup','pointercancel'].forEach(t=>jy.addEventListener(t,()=>{jid=null;joy.x=joy.y=0;kn.style.transform=''}));
+
+/* ================= close-up + panels ================= */
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function flyTo(p,look,ms,done){const m=new THREE.Matrix4().lookAt(p,look,new THREE.Vector3(0,1,0));tween={t0:performance.now(),ms,p0:cam.position.clone(),q0:cam.quaternion.clone(),p1:p.clone(),q1:new THREE.Quaternion().setFromRotationMatrix(m),done};busy=true}
+function openUp(h){if(HUB&&h.userData.act){tapObj(h);return}if(busy||closeup)return;const b=new THREE.Box3().setFromObject(h),c=b.getCenter(new THREE.Vector3());
+ let dir=h.userData.dir?h.userData.dir.clone():new THREE.Vector3().subVectors(cam.position,c).setY(0).normalize();
+ closeup={id:h.userData.id,back:{p:cam.position.clone(),yaw,pitch,goal:goal.clone()}};$('back').style.display='block';$('hint').style.display='none';
+ flyTo(c.clone().addScaledVector(dir,h.userData.view.d).add(new THREE.Vector3(0,h.userData.id==='board'?0:.18,0)),c,1000,()=>showPanel(closeup.id))}
+function showPanel(id){const d=INV[id],P=$('panel');let h=`<h3>${d.title}</h3><div class="sub">${d.sub}</div><div id="pbody"><p>${d.text}</p></div>`;
+ if(d.lock)h+=`<div id="lk"><p style="color:var(--b);font-size:13px">${d.lock.hint}</p><input id="code" inputmode="numeric" maxlength="4" placeholder="••••"> <button class="btn" id="try">Unlock</button><span id="lm" style="margin-left:8px;color:#ff9d8a"></span></div>`;
+ else if(d.url)h+=`<iframe src="${d.url}" title="${d.title}"></iframe>`;
+ else if(INV_BUTTON[id])h+=`<button class="btn" id="go">Start investigation</button> `;
+ h+=` <button class="btn ghost" id="pb2" style="margin-top:8px">← Back to the room</button>`;P.innerHTML=h;P.style.display='block';
+ $('pb2').onclick=back;if(id==='computer'&&$('go')){$('go').textContent='Single texts';$('go').insertAdjacentHTML('afterend',' <button class="btn" id="go2" style="background:var(--b)">Chat challenge · 3 levels</button>');$('go2').onclick=cvMenu}if($('go'))$('go').onclick=()=>{if(id==='board')lesson('board',startPics);else if(id==='tablet')startMedia('video');else if(id==='phone')startMedia('voice');else if(id==='computer')startMedia('text');else dispatchEvent(new CustomEvent('room:open',{detail:{id}}))};
+ if(d.lock)$('try').onclick=()=>{if($('code').value===d.lock.code){$('pbody').innerHTML=`<p style="color:var(--au)"><b>UNLOCKED.</b> ${d.open}</p>`;$('lk').remove();dispatchEvent(new CustomEvent('room:open',{detail:{id}}))}else $('lm').textContent='Wrong code'}}
+const INV_BUTTON={computer:1,board:1,phone:1,tablet:1};
+function back(){if(!closeup||tween)return;$('panel').style.display='none';const b=closeup.back,look=new THREE.Vector3(b.p.x-Math.sin(b.yaw)*Math.cos(b.pitch),b.p.y+Math.sin(b.pitch),b.p.z-Math.cos(b.yaw)*Math.cos(b.pitch));
+ flyTo(b.p,look,850,()=>{yaw=b.yaw;pitch=b.pitch;goal.copy(b.goal);pos.copy(b.p);closeup=null;$('back').style.display='none';$('hint').style.display='block'})}
+$('back').onclick=back;addEventListener('keydown',e=>{if(e.key==='Escape')back()});
+$('cr').onclick=()=>$('credits').style.display='block';$('crx').onclick=()=>$('credits').style.display='none';
+const ex=[1.5,2.1,1.1];let ei=0;$('bright').onclick=()=>{ei=(ei+1)%3;R.toneMappingExposure=ex[ei]};
+let sec=0;setInterval(()=>{sec++;$('clk').textContent='23:40:'+String(sec%60).padStart(2,'0')},1000);
+$('enter').onclick=()=>{intro={t0:performance.now(),ms:3800,y0:.35,p0:.75,y1:yaw,p1:pitch};yaw=.35;pitch=.75;$('load').style.display='none'};
+
+
+/* ================= PICTURE INVESTIGATION ================= */
+const PICS=[{id:'01',ai:'y',t:'Kitchen fruit',clue:'The apple is too perfect: glossy skin, evenly spaced stripes and speckles, and a tidy generic kitchen behind it. The real photo has soft natural blur and ordinary mess.'},{id:'02',ai:'x',t:'Bike by a lamp post',clue:'The bike lock melts into the lamp post, the spokes and chain are muddled, and the car number plate is unreadable. The real photo has people, a ladder and consistent details.'},{id:'03',ai:'y',t:'Mountain lake',clue:'The reflection is an almost perfect mirror, and the fine details (pine needles, rocks) turn mushy when you zoom in. The real photo has haze and uneven, ordinary detail.'},{id:'04',ai:'x',t:'Umbrella in the rain',clue:'Every raindrop on the umbrella looks the same, the wet street glows evenly, and the shop windows are blurry shapes. The real photo has readable shop signs. AI often fails at text.'},{id:'05',ai:'y',t:'Strawberries',clue:'All the seeds are evenly spaced and glossy and the leaves look copied. The real photo is plain, with uneven cuts and ordinary light.'},{id:'06',ai:'x',t:'Butterfly',clue:'The wing pattern and flower are very crisp and tidy, and the legs are thin and oddly attached. The real photo has natural imperfections and a softer background.'},{id:'07',ai:'y',t:'Coffee cup',clue:'The ridges on the mug smear into each other and the plant leaves melt into the background. The real photo has consistent shadows and wood grain.'},{id:'08',ai:'x',t:'Orange',clue:'The AI orange has the same skin texture everywhere and a floating, too-perfect shadow. The real orange has an uneven shape, a real stem and a proper cast shadow.'},{id:'09',ai:'y',t:'Glass of water',clue:'The AI glass has a doubled rim and reflections that do not match the room, and everything is too clean. Check the real photo for natural bubbles and uneven light.'}];
+let pq=[],pi=0,ps=0,pdone=false;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function startPics(){pq=shuf(PICS);pi=0;ps=0;gq=[];$('pic').style.display='block';$('panel').style.display='none';round()}
+function round(){pdone=false;const q=pq[pi],o=shuf(['x','y']);
+ $('pic').innerHTML=`<h2>Picture investigation</h2><div class="st">CASE PHOTO ${pi+1} / ${pq.length} · SCORE ${ps} · WHICH ONE IS AI-MADE?</div><div id="pg">${o.map((L,i)=>`<div class="pc" data-l="${L}"><b>${i?'PHOTO B':'PHOTO A'}</b><button class="zm" data-z="images-pic${q.id}_${L}.jpg" aria-label="Zoom">🔍</button><img src="images-pic${q.id}_${L}.jpg" alt="Evidence photo ${i?'B':'A'}"></div>`).join('')}</div><div id="pfb"></div><div style="text-align:center;margin-top:12px"><button class="btn ghost" id="pq">← Back to the room</button></div>`;
+ $('pq').onclick=closePics;
+ document.querySelectorAll('.zm').forEach(z=>z.onclick=e=>{e.stopPropagation();$('zv').querySelector('img').src=z.dataset.z;$('zv').style.display='block';$('zv').scrollTop=0;$('zv').scrollLeft=0});
+ document.querySelectorAll('.pc').forEach(c=>c.onclick=()=>pick(c))}
+function pick(c){if(pdone)return;pdone=true;const q=pq[pi],right=c.dataset.l===q.ai;if(right)ps++;
+ document.querySelectorAll('.pc').forEach(x=>{const ai=x.dataset.l===q.ai;{const k=ai?'ok':(x===c?'no':'');if(k)x.classList.add(k)};x.insertAdjacentHTML('beforeend',`<div class="tag" style="color:${ai?'#ff9d8a':'#8CCFE0'}">${ai?'AI-GENERATED':'REAL PHOTO'}</div>`)});
+ const last=pi===pq.length-1;$('pfb').style.display='block';$('pfb').innerHTML=`<b style="color:${right?'#4cd27a':'#ff5a4d'}">${right?'Correct, detective!':'Not quite.'}</b> <span style="color:var(--b)">${q.t}</span><p style="margin:6px 0 10px">${q.clue}</p><button class="btn" id="pn">${last?'See my result':'Next photo →'}</button>`;
+ $('pn').onclick=()=>{if(last)finish();else{pi++;round();$('pic').scrollTop=0}};$('pfb').scrollIntoView({behavior:'smooth',block:'nearest'})}
+const GRID=[{id:'1',real:'c',l:['a', 'b', 'c', 'd'],t:'Laboratory',clue:'In the AI photos the pipette and gloves merge together, the glass panels have impossible reflections and the equipment looks generic. The real photo has believable, slightly messy details.'},{id:'2',real:'a',l:['a', 'b', 'c', 'd'],t:'Subway station',clue:'The AI stations have smeary colour panels, people who blur into shapes and screens with no readable text. The real photo has sharp lines, real signs and consistent perspective.'},{id:'3',real:'d',l:['a', 'b', 'c', 'd'],t:'Christmas lights',clue:'The AI houses are too clean and symmetrical, and their neon signs show gibberish or perfect text. The real photo is dark and noisy, with ordinary clutter.'},{id:'4',real:'b',l:['a', 'b', 'c'],t:'Painting a wall',clue:'In the AI photos the roller pole and the hands do not connect properly, and the tape lines drift. The real photo has a natural, slightly awkward angle.'},{id:'5',real:'c',l:['a', 'b', 'c', 'd'],t:'Snowy house at night',clue:'The AI houses look like postcards: perfect snow, evenly glowing lights and tidy symmetry. The real photo is grainy and dark, and not as pretty.'},{id:'6',real:'d',l:['a', 'b', 'c', 'd'],t:'Forest mushrooms',clue:'The AI mushrooms are glowing, evenly spaced and too perfect, and the leaves look arranged. The real photo is dim and murky, with small, uneven mushrooms.'},{id:'7',real:'a',l:['a', 'b', 'c'],t:'Building a wall',clue:'In the AI photos the trowel and hands blend together, and the blocks change size and shape along the wall. The real photo is messy and ordinary, with scattered rubbish and a natural, blurry look.'},{id:'8',real:'c',l:['a', 'b', 'c'],t:'Painting a bowl',clue:'The AI paint looks like glass, with perfect glossy brush strokes and a brush that fans out oddly. The real photo has an uneven paint edge and natural skin.'},{id:'9',real:'b',l:['a', 'b', 'c', 'd'],t:'Potter at the wheel',clue:'The AI photos repeat the same rusty pole and tin can, and the skin is cracked with too much dramatic detail. The real photo is plainer, with natural blur and ordinary hands.'}];
+let gq=[],gi=0,gdone=false;
+function finish(){if(!GRID.length)return final();gq=shuf(GRID);gi=0;$('pic').innerHTML=`<div style="max-width:520px;margin:12vh auto;text-align:center"><h2>Round 2</h2><p style="font-size:17px">Round 1 score: <b style="color:var(--au)">${ps} / ${pq.length}</b></p><p>Now it is harder. Each case has several pictures and <b>only ONE is a real photograph</b>. All the others are AI-made. Tap the real one.</p><button class="btn" id="g2">Start round 2</button></div>`;$('g2').onclick=round2}
+function round2(){gdone=false;const q=gq[gi],o=shuf(q.l);
+ $('pic').innerHTML=`<h2>Round 2 · Find the real photo</h2><div class="st">CASE ${gi+1} / ${gq.length} · SCORE ${ps} · ONLY ONE IS REAL</div><div id="pg" class="g4">${o.map((L,i)=>`<div class="pc" data-l="${L}"><b>PHOTO ${'ABCD'[i]}</b><button class="zm" data-z="images-g${q.id}_${L}.jpg" aria-label="Zoom">🔍</button><img src="images-g${q.id}_${L}.jpg" alt="Evidence photo ${'ABCD'[i]}"></div>`).join('')}</div><div id="pfb"></div><div style="text-align:center;margin-top:12px"><button class="btn ghost" id="pq">← Back to the room</button></div>`;
+ $('pq').onclick=closePics;
+ document.querySelectorAll('.zm').forEach(z=>z.onclick=e=>{e.stopPropagation();$('zv').querySelector('img').src=z.dataset.z;$('zv').style.display='block';$('zv').scrollTop=0;$('zv').scrollLeft=0});
+ document.querySelectorAll('.pc').forEach(c=>c.onclick=()=>pick2(c))}
+function pick2(c){if(gdone)return;gdone=true;const q=gq[gi],right=c.dataset.l===q.real;if(right)ps++;
+ document.querySelectorAll('.pc').forEach(x=>{const re=x.dataset.l===q.real;{const k=re?'ok':(x===c?'no':'');if(k)x.classList.add(k)};x.insertAdjacentHTML('beforeend',`<div class="tag" style="color:${re?'#4cd27a':'#ff9d8a'}">${re?'REAL PHOTO':'AI-GENERATED'}</div>`)});
+ const last=gi===gq.length-1;$('pfb').style.display='block';$('pfb').innerHTML=`<b style="color:${right?'#4cd27a':'#ff5a4d'}">${right?'Correct, detective!':'Not quite.'}</b> <span style="color:var(--b)">${q.t}</span><p style="margin:6px 0 10px">${q.clue}</p><button class="btn" id="pn">${last?'See my result':'Next case →'}</button>`;
+ $('pn').onclick=()=>{if(last)final();else{gi++;round2();$('pic').scrollTop=0}};$('pfb').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function final(){const n=pq.length+(gq.length||0),r=ps/n,rank=r>=.85?'Chief Inspector':r>=.6?'Detective':r>=.4?'Junior Detective':'Rookie';
+ dispatchEvent(new CustomEvent('room:open',{detail:{id:'board',done:true,score:ps,total:n}}));
+ $('pic').innerHTML=`<div style="max-width:520px;margin:12vh auto;text-align:center"><h2>Investigation complete</h2><p style="font:700 54px Georgia,serif;color:var(--au);margin:10px 0 0">${ps} / ${n}</p><p style="font-size:18px">Rank: <b style="color:var(--b)">${rank}</b></p><p>AI pictures often look <i>too perfect</i>. Check text, hands, reflections, repeated patterns and tiny details.</p><button class="btn" id="pa">Play again</button> <button class="btn ghost" id="pq">← Back to the room</button></div>`;$('pa').onclick=startPics;$('pq').onclick=closePics}
+function closePics(){if(ACT){post({type:'act-done',act:ACT});return}$('pic').style.display='none';back()}
+
+/* ================= VIDEO + VOICE INVESTIGATIONS =================
+   Add clips here. file = path inside videos- or audio-, ai = true if AI-made / cloned, clue = shown after the answer.
+   Example: {file:'videos-clip01.mp4',ai:true,t:'Security footage',clue:'The mouth does not match the words and the background flickers.'} */
+const VIDS=[{file:'videos-v1_x.mp4',ai:true,t:'Surfers',clue:'The waves look smooth and polished, and the surfers and boards can bend or change shape as they move.'},{file:'videos-v1_y.mp4',ai:false,t:'Surfers',clue:'Shaky, ordinary footage with messy white water and surfers far away.'},{file:'videos-v2_x.mp4',ai:false,t:'Forest valley',clue:'Natural, uneven movement, and a tiny hiker walks along the path.'},{file:'videos-v2_y.mp4',ai:true,t:'Forest valley',clue:'The valley looks too clean and polished, and the water and trees move in a smooth, perfect way.'},{file:'videos-v3_x.mp4',ai:false,t:'Campfire',clue:'A messy fire with smoke, charred logs and flickering, uneven light.'},{file:'videos-v3_y.mp4',ai:true,t:'Campfire',clue:'The flames have a perfect shape, the sparks float up neatly and the logs and ground look tidy.'},{file:'videos-v4_x.mp4',ai:true,t:'Highway',clue:'The road is perfectly symmetrical and the tiny cars barely seem to move.'},{file:'videos-v4_y.mp4',ai:false,t:'Highway',clue:'Filmed from above by a drone, with trucks and cars moving at believable speeds.'},{file:'videos-v5_x.mp4',ai:true,t:'Stir-fried noodles',clue:'The noodles stretch impossibly long out of the wok, and the hand and chopsticks can appear and vanish.'},{file:'videos-v5_y.mp4',ai:false,t:'Stir-fried noodles',clue:'The noodles stay in the wok and the hands and chopsticks behave consistently.'},{file:'videos-v6_x.mp4',ai:false,t:'Shaping dough',clue:'The fingers, nails and apron stripes stay sharp and consistent, and the dough behaves like real dough.'},{file:'videos-v6_y.mp4',ai:true,t:'Shaping dough',clue:'The hands blur and the fingers melt into the dough, and the dough pieces on the board look shapeless.'}];
+const VOICES=[{file:'audio-a1_x.mp3',ai:true,good:['silent','perfect'],t:'Adi Roche',clue:'Between the words this clip is completely silent: no room sound and no breathing. Real recordings always keep a little background noise. This AI voice copies a real person, which is why voice scams can work.'},{file:'audio-a1_y.mp3',ai:false,good:['room','quality'],t:'Adi Roche',clue:'You can hear a faint room sound between the words, like a real person recorded in a real place. The AI version of this voice is perfectly silent between words.'},{file:'audio-a2_x.mp3',ai:false,good:['room','quality'],t:'Carel Stolker',clue:'You can hear a faint room sound between the words, like a real person recorded in a real place. The AI version of this voice is perfectly silent between words.'},{file:'audio-a2_y.mp3',ai:true,good:['silent','perfect'],t:'Carel Stolker',clue:'Between the words this clip is completely silent: no room sound and no breathing. Real recordings always keep a little background noise. This AI voice copies a real person, which is why voice scams can work.'},{file:'audio-a3_x.mp3',ai:true,good:['silent','perfect'],t:'Andrew Sachs',clue:'Between the words this clip is completely silent: no room sound and no breathing. Real recordings always keep a little background noise. This AI voice copies a real person, which is why voice scams can work.'},{file:'audio-a3_y.mp3',ai:false,good:['room','quality'],t:'Andrew Sachs',clue:'You can hear a faint room sound between the words, like a real person recorded in a real place. The AI version of this voice is perfectly silent between words.'}];
+const TIPS={text:'Look for specific personal details, a real voice, quirks and surprises. Warning: AI-detector websites are not reliable, so use clues, not tools.',video:'Watch the mouth, blinking, hands, shadows and the background. Replay it!',voice:'Listen for breathing, odd rhythm, flat emotion, robotic pauses and background noise. Replay it!'};
+let mq=[],mi=0,ms=0,mk='video',mdone=false;
+const TEXTS=[{text:"Nah today was actually so funny 😭 I couldn't stop laughing in class",ai:false,t:'Real texting',clue:"Real people skip the story because they were there. Slang like 'Nah', the 😭 emoji and the quick, unexplained joke sound like a real friend texting.",hint:'Think about how you text your friends. Do you explain every detail?',good:['slang', 'emoji', 'voice']},{text:"I planned to study last night but got distracted by other things. Before I knew it, the evening was over and I hadn't done much work.",ai:false,t:'Real writing',clue:"It is honest and a little vague ('other things'). A real person does not always explain everything, and the plain, everyday words sound like someone admitting a small mistake.",hint:'Do real people always explain exactly what they did?',good:['mess', 'feeling', 'voice']},{text:'Not gonna lie that film was so good. I thought it would be boring but I was hooked from the start.',ai:false,t:'Real texting',clue:"'Not gonna lie' and 'so good' are casual speech, and there are no fancy words. It is short, honest and does not describe the film at all, like a real quick reaction.",hint:"Would a computer naturally say 'not gonna lie'?",good:['slang', 'voice', 'feeling']},{text:"Honestly today was so funny 😂 My friend tripped over his own bag and the whole class burst out laughing. I couldn't breathe for like five minutes.",ai:true,t:'AI-made',clue:"It is a neat little story with a setup and a punchline, and it uses common phrases ('burst out laughing'). A real friend texting would be messier and would not explain it so clearly.",hint:'Is it a bit too well told, like a tiny story?',good:['perfect', 'cliche', 'robotic']},{text:'I really wanted to get my homework done last night, but I ended up scrolling on my phone for hours. By the time I looked up, it was already midnight and I had barely started.',ai:true,t:'AI-made',clue:"Every sentence is smooth and tidy, with a clear cause and effect, and 'By the time I looked up' is a very common AI phrase. It reads like a polished little paragraph, not a quick message.",hint:'Is every sentence tidy, with a clear start, middle and end?',good:['perfect', 'cliche', 'generic']},{text:"Not going to lie, that new game is actually really good. I thought it would be too hard at first, but now I can't put it down.",ai:true,t:'AI-made',clue:"It copies a very common pattern ('I thought X at first, but now Y') and uses clichés like 'can't put it down'. It also never names the game or says what is good about it.",hint:'Does it say which game, or what is good about it?',good:['cliche', 'nodetail', 'generic']},{text:"Had such a long day at school today. I'm so tired that I think I'm going to go to bed early and catch up on some sleep.",ai:true,t:'AI-made',clue:"It could be written by anyone about any day. There is nothing specific (no lesson, no person, no event), and 'catch up on some sleep' is a very standard phrase.",hint:'Could anyone have written this about any day? Is there one real detail?',good:['generic', 'nodetail', 'cliche']},{text:"Just got back from football practice and I'm exhausted 😅 The coach made us run so many laps, but honestly it was kind of fun.",ai:true,t:'AI-made',clue:"It has an emoji, so it looks casual, but it is still perfectly balanced ('exhausted... but honestly it was kind of fun') and has no names or real details like a team or a number of laps.",hint:'The emoji looks casual, but is there a name, a place or a number?',good:['perfect', 'nodetail', 'generic']}];
+const MN={video:'Video',voice:'Voice',text:'Writing'};
+const RA=[['perfect','It is too neat and polished'],['generic','It sounds generic, it could be about anyone'],['nodetail','It has no real details (names, places, things)'],['cliche','It uses common phrases and clichés'],['robotic','It does not sound like how people really talk or text'],['odd','Something feels off or does not make sense']];
+const RH=[['slang','It uses slang or casual words'],['emoji','It has emojis or a texting style'],['feeling','It shows a real feeling or a real moment'],['mess','It is a bit messy or unfinished'],['detail','It has specific details only the writer would know'],['voice','It sounds like a real person talking']];
+const RVA=[['silent','There is total silence between the words (no room sound or breathing)'],['flat','It sounds flat, with no real emotion'],['even','The speed and rhythm are too even'],['robot','It sounds a little robotic or metallic'],['perfect','It is too clean and perfect, with no slips'],['odd','Some words or names sound odd or strange']];
+const RVH=[['room','I can hear room sound or background noise'],['breath','I can hear breathing, small pauses or mouth sounds'],['emotion','It sounds natural and emotional'],['uneven','The speed and rhythm change like a real person'],['mistake','It has small slips or hesitations'],['quality','It sounds recorded with a microphone in a real place']];
+const rl=a=>mk==='voice'?(a?RVA:RVH):(a?RA:RH);
+let tch=null;
+function tround(){mdone=false;tch=null;const q=mq[mi];
+ $('pic').innerHTML=`<h2>Writing investigation</h2><div class="st">TEXT ${mi+1} / ${mq.length} · SCORE ${ms}</div><div style="max-width:720px;margin:0 auto"><div style="border:2px solid var(--au);border-radius:10px;padding:16px;background:rgba(243,240,232,.07);font:19px/1.6 Georgia,serif;margin-bottom:10px">${q.text}</div><p style="text-align:center;margin:6px 0"><button class="btn ghost" id="th">💡 Hint</button></p><p id="thint" style="display:none;color:var(--b);text-align:center;margin:4px 0">${q.hint||''}</p><p style="text-align:center;font-weight:700;margin:10px 0 6px">Who wrote it?</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn" id="tb0">HUMAN</button><button class="btn" id="tb1" style="background:var(--b)">AI-WRITTEN</button></div><div id="trs"></div><div id="pfb"></div><div style="text-align:center;margin-top:12px"><button class="btn ghost" id="pq">← Back to the room</button></div></div>`;
+ $('pq').onclick=closePics;$('th').onclick=()=>{$('thint').style.display='block'};$('tb0').onclick=()=>tchoose(0);$('tb1').onclick=()=>tchoose(1)}
+function tchoose(a){if(mdone)return;tch=a;const L=rl(a);
+ $('trs').innerHTML=`<div style="margin-top:14px;padding:12px;border:1px solid var(--b);border-radius:10px"><p style="margin:0 0 8px;color:var(--b);font-weight:700">Why do you think it is ${a?(mk==='voice'?'an AI voice':'AI-written'):(mk==='voice'?'a real voice':'human')}? Tick all that apply.</p>${L.map(r=>`<label style="display:block;padding:7px 0;font-size:16px"><input type="checkbox" value="${r[0]}" style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${r[1]}</label>`).join('')}<input id="tother" placeholder="Other reason (optional)" style="width:100%;box-sizing:border-box;margin-top:8px;padding:9px;border-radius:8px;border:1px solid var(--au);background:#0b0f14;color:var(--c);font-size:15px"><p id="terr" style="color:#ff9d8a;margin:6px 0 0"></p><button class="btn" id="trv" style="margin-top:8px">Reveal</button></div>`;
+ $('tb0').style.opacity=a?.4:1;$('tb1').style.opacity=a?1:.4;$('trs').scrollIntoView({behavior:'smooth',block:'nearest'});$('trv').onclick=treveal}
+function treveal(){if(mdone)return;const picks=[...document.querySelectorAll('#trs input[type=checkbox]:checked')].map(x=>x.value),other=$('tother').value.trim();
+ if(!picks.length&&!other){$('terr').textContent='Pick at least one reason first. Why do you think so?';return}
+ mdone=true;const q=mq[mi],right=(tch===1)===!!q.ai,good=q.good||[],L=rl(q.ai?1:0),spotted=right&&picks.some(x=>good.includes(x)),gl=good.map(g=>(L.find(r=>r[0]===g)||[])[1]).filter(Boolean);
+ if(right)ms++;document.querySelectorAll('#trs input,#trs button,#tb0,#tb1,#th').forEach(x=>x.disabled=true);const last=mi===mq.length-1;
+ $('pfb').style.display='block';$('pfb').innerHTML=`<b style="color:${right?'#4cd27a':'#ff5a4d'}">${right?'Correct, detective!':'Not quite.'}</b> It was <b style="color:${q.ai?'#ff9d8a':'#8CCFE0'}">${q.ai?(mk==='voice'?'AI-MADE':'AI-WRITTEN'):(mk==='voice'?'REAL':'HUMAN')}</b>${spotted?' · Good reasoning, you spotted a real clue!':''}<p style="margin:6px 0">${q.clue}</p><p style="margin:6px 0;color:var(--b)">Clues to look for: ${gl.join('; ')}.</p><button class="btn" id="pn">${last?'See my result':'Next →'}</button>`;
+ $('pn').onclick=()=>{if(last)mfinish();else{mi++;mround();$('pic').scrollTop=0}};$('pfb').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function startMedia(kind){mk=kind;const L=kind==='video'?VIDS:kind==='text'?TEXTS:VOICES;$('panel').style.display='none';$('pic').style.display='block';
+ if(!L.length){$('pic').innerHTML=`<div style="max-width:480px;margin:14vh auto;text-align:center"><h2>${MN[kind]} investigation</h2><p>The evidence has not been delivered yet.</p><button class="btn ghost" id="pq">← Back to the room</button></div>`;$('pq').onclick=closePics;return}
+ mq=shuf(L);mi=0;ms=0;if(kind==='voice')vintro();else if(kind==='video'||kind==='text')lesson(kind,mround);else mround()}
+function vintro(){$('pic').innerHTML=`<div style="max-width:620px;margin:0 auto"><h2>Voice investigation</h2><div class="st">BEFORE YOU LISTEN · 5 QUICK HINTS</div><ol style="font-size:16px;line-height:1.5;padding-left:20px"><li><b>Listen between the words.</b> AI voices are often perfectly silent in the gaps. Real voices have room noise and breathing.</li><li><b>Check the rhythm.</b> AI can be too even. Real people speed up, slow down and hesitate.</li><li><b>Listen for feeling.</b> AI can sound flat or oddly cheerful. Real emotion changes naturally.</li><li><b>Notice odd details.</b> Look out for strange stress on words, odd pronunciation of names and cut-off endings.</li><li><b>Be careful.</b> AI can copy real people and sound very convincing. These clues are not proof, so always check who sent it, and never trust an urgent voice message asking for money.</li></ol><div style="text-align:center;margin-top:14px"><button class="btn" id="vs">Start listening →</button> <button class="btn ghost" id="pq">← Back to the room</button></div></div>`;$('vs').onclick=mround;$('pq').onclick=closePics}
+function vround(){mdone=false;tch=null;const q=mq[mi];
+ $('pic').innerHTML=`<h2>Voice investigation</h2><div class="st">CLIP ${mi+1} / ${mq.length} · SCORE ${ms} · REAL OR AI-MADE?</div><div style="max-width:720px;margin:0 auto"><div style="border:2px solid var(--au);border-radius:10px;padding:16px;text-align:center;background:rgba(243,240,232,.07)"><div style="font-size:40px">🎧</div><audio id="mm" src="${q.file}" controls preload="auto" style="width:100%"></audio><p id="merr" style="color:#ff9d8a;margin:6px 0 0"></p></div><p style="font-size:13px;color:var(--b);text-align:center">${TIPS.voice}</p><p style="text-align:center;font-weight:700;margin:10px 0 6px">Real person or AI copy?</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn" id="tb0">REAL VOICE</button><button class="btn" id="tb1" style="background:var(--b)">AI VOICE</button></div><div id="trs"></div><div id="pfb"></div><div style="text-align:center;margin-top:12px"><button class="btn ghost" id="pq">← Back to the room</button></div></div>`;
+ $('pq').onclick=closePics;$('mm').onerror=()=>{$('merr').textContent='Could not load '+q.file+' – check the file name and folder.'};$('tb0').onclick=()=>tchoose(0);$('tb1').onclick=()=>tchoose(1)}
+function mround(){if(mk==='text')return tround();if(mk==='voice')return vround();mdone=false;const q=mq[mi],v=mk==='video';
+ $('pic').innerHTML=`<h2>${v?'Video':'Voice'} investigation</h2><div class="st">CLIP ${mi+1} / ${mq.length} · SCORE ${ms} · REAL OR AI-MADE?</div><div style="max-width:720px;margin:0 auto">${v?`<video id="mm" src="${q.file}" controls playsinline preload="metadata" style="width:100%;max-height:52vh;background:#000;border:2px solid var(--au);border-radius:10px"></video>`:`<div style="border:2px solid var(--au);border-radius:10px;padding:18px;text-align:center;background:rgba(10,13,18,.9)"><div style="font:700 13px 'Courier New',monospace;color:var(--b);letter-spacing:.1em;margin-bottom:10px">● ANSWERING MACHINE · MESSAGE ${mi+1}</div><audio id="mm" src="${q.file}" controls preload="metadata" style="width:100%"></audio></div>`}
+ <p style="font-size:13px;color:var(--b);text-align:center">${TIPS[mk]}</p><p id="merr" style="color:#ff9d8a;text-align:center"></p>
+ <div style="display:flex;gap:10px;justify-content:center"><button class="btn" data-a="0">REAL</button><button class="btn" data-a="1" style="background:var(--b)">AI-MADE</button></div><div id="pfb"></div><div style="text-align:center;margin-top:12px"><button class="btn ghost" id="pq">← Back to the room</button></div></div>`;
+ $('pq').onclick=closePics;$('mm').onerror=()=>{$('merr').textContent='Could not load '+q.file+' – check the file name and folder.'};
+ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>mpick(b))}
+function mpick(b){if(mdone)return;mdone=true;const q=mq[mi],right=(b.dataset.a==='1')===!!q.ai;if(right)ms++;
+ document.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);const last=mi===mq.length-1;
+ $('pfb').style.display='block';$('pfb').innerHTML=`<b style="color:${right?'#4cd27a':'#ff5a4d'}">${right?'Correct, detective!':'Not quite.'}</b> It was <b style="color:${q.ai?'#ff9d8a':'#8CCFE0'}">${q.ai?'AI-MADE':'REAL'}</b>${q.t?' · '+q.t:''}<p style="margin:6px 0 10px">${q.clue||''}</p><button class="btn" id="pn">${last?'See my result':'Next →'}</button>`;
+ $('pn').onclick=()=>{if(last)mfinish();else{mi++;mround();$('pic').scrollTop=0}};$('pfb').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function mfinish(){const n=mq.length,r=ms/n,rank=r>=.85?'Chief Inspector':r>=.6?'Detective':r>=.4?'Junior Detective':'Rookie';
+ dispatchEvent(new CustomEvent('room:open',{detail:{id:mk==='video'?'tablet':mk==='text'?'computer':'phone',done:true,score:ms,total:n}}));
+ $('pic').innerHTML=`<div style="max-width:520px;margin:12vh auto;text-align:center"><h2>Investigation complete</h2><p style="font:700 54px Georgia,serif;color:var(--au);margin:10px 0 0">${ms} / ${n}</p><p style="font-size:18px">Rank: <b style="color:var(--b)">${rank}</b></p><button class="btn" id="pa">Play again</button> <button class="btn ghost" id="pq">← Back to the room</button></div>`;$('pa').onclick=()=>startMedia(mk);$('pq').onclick=closePics}
+$('zv').onclick=()=>{$('zv').style.display='none'};
+/* ================= CHAT CHALLENGE (3 levels) ================= */
+const CONV=[{"lv": "EASY", "topic": "Two friends making plans", "m": [{"t": "Are we still meeting today 😭", "ai": false, "why": "It sounds like a real friend: a short question, an emoji and no formal words."}, {"t": "Yesss just give me 10 mins lol", "ai": false, "why": "It answers the question directly. The stretched \"Yesss\" and the \"lol\" are natural texting habits."}, {"t": "I hope you have remembered to bring everything you need for today.", "ai": true, "why": "It is a perfectly written, polite sentence that does not react to \"10 mins\" at all. It sounds formal for a chat between friends and gives general advice, not a personal reply."}, {"t": "Of coursee 😂 I actually remembered this time", "ai": false, "why": "The stretched \"coursee\", the emoji and the joke about \"this time\" point to a shared history between two friends."}]}, {"lv": "MEDIUM", "topic": "Two students discussing a school project", "m": [{"t": "I reviewed the project outline last night and I think we should make a few changes before submitting it.", "ai": false, "why": "It is a personal report (\"I reviewed... last night\") with a clear opinion. It is written plainly, without a list of advice."}, {"t": "I agree. Some of the points are good but I don't think we've explained them clearly enough.", "ai": false, "why": "It reacts to the previous message (\"I agree\") and adds its own mixed opinion: good points, but not clear enough."}, {"t": "Improving the structure would make the project easier to follow. I would also recommend adding evidence to support the main arguments.", "ai": true, "why": "It gives general, well-organised advice (\"I would also recommend...\") that could fit any project. It does not mention anything specific that was just said."}, {"t": "That's a fair point. I can work on the introduction and add the sources we discussed yesterday.", "ai": false, "why": "It responds to the last message and then commits to a real task, mentioning something specific that only the two students would know."}]}, {"lv": "EXPERT", "topic": "Two students discussing a presentation", "m": [{"t": "I went through the presentation again this morning. The information is useful, but I think we need a stronger connection between the examples and our main argument.", "ai": false, "why": "It is carefully written, but it is a personal report (\"this morning\", \"I think\") about their own presentation."}, {"t": "That makes sense. We could keep the examples but explain more clearly what each one shows. I don't think adding more information is necessarily going to improve it.", "ai": false, "why": "It agrees, then gives its own opinion against adding more information. It responds directly to the previous message."}, {"t": "One possible improvement would be to organise the examples around two or three main points. This could make the argument clearer without making the presentation longer.", "ai": true, "why": "It is a neat, balanced suggestion with a ready-made \"two or three main points\" structure, and it does not react to anything personal in the last message. It reads like organised advice."}, {"t": "I considered that too, although I'm not sure we need to change the whole structure. Perhaps we should try rearranging the second section first and see whether it flows better.", "ai": false, "why": "It replies to the suggestion (\"I considered that too\"), disagrees a little and offers a practical, specific first step."}]}];
+let cvDone=[false,false,false],cvSc=[0,0,0],cvL=0,cvI=0,cvA=[],cvSel=null;
+function cvMenu(){$('panel').style.display='none';$('pic').style.display='block';
+ $('pic').innerHTML=`<div style="max-width:560px;margin:8vh auto;padding:0 4px"><h2>Human or AI? · Chat challenge</h2><p>Read one chat message at a time and decide: <b>HUMAN</b> or <b>AI</b>? Press <b>NEXT</b> to reveal the following message. The answers are shown at the end of each level.</p>${CONV.map((c,i)=>{const lock=i>0&&!cvDone[i-1];return `<button class="btn ${i?'':''}" data-l="${i}" ${lock?'disabled':''} style="display:block;width:100%;margin:8px 0;text-align:left;${lock?'opacity:.45':''}">LEVEL ${i+1} · ${c.lv}<br><small style="font-weight:400">${c.topic}${cvDone[i]?' · ✓ '+cvSc[i]+' / 4':lock?' · finish the previous level first':''}</small></button>`}).join('')}<div style="text-align:center;margin-top:14px"><button class="btn ghost" id="pq">← Back to the room</button></div></div>`;
+ $('pq').onclick=closePics;document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>cvStart(+b.dataset.l))}
+function cvStart(l){cvL=l;cvI=0;cvA=[];cvSel=null;cvShow()}
+function cvShow(){const c=CONV[cvL],m=c.m[cvI],last=cvI===3;
+ $('pic').innerHTML=`<div style="max-width:620px;margin:0 auto"><h2>Level ${cvL+1} · ${c.lv}</h2><div class="st">${c.topic.toUpperCase()} · MESSAGE ${cvI+1} OF 4</div><div style="height:6px;background:#0b0f14;border-radius:4px;margin-bottom:14px"><div style="height:6px;width:${cvI/4*100}%;background:var(--au);border-radius:4px"></div></div><div style="border:2px solid var(--au);border-radius:16px 16px 16px 4px;padding:18px;background:rgba(243,240,232,.08);font:20px/1.55 Georgia,serif;min-height:70px">${m.t}</div><p style="text-align:center;font-weight:700;margin:16px 0 8px">Human or AI?</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn" id="cH">HUMAN</button><button class="btn" id="cA" style="background:var(--b)">AI</button></div><div style="text-align:center;margin-top:16px"><button class="btn" id="cN" disabled style="opacity:.4;min-width:170px">${last?'FINISH LEVEL':'NEXT →'}</button></div><div style="text-align:center;margin-top:14px"><button class="btn ghost" id="pq">← Back to the room</button></div></div>`;
+ $('pq').onclick=closePics;const sel=v=>{cvSel=v;$('cH').style.boxShadow=v===0?'0 0 0 3px #fff':'none';$('cA').style.boxShadow=v===1?'0 0 0 3px #fff':'none';$('cN').disabled=false;$('cN').style.opacity=1};$('cH').onclick=()=>sel(0);$('cA').onclick=()=>sel(1);
+ $('cN').onclick=()=>{if(cvSel===null)return;cvA.push(cvSel);cvSel=null;if(last)cvEnd();else{cvI++;cvShow();$('pic').scrollTop=0}}}
+function cvEnd(){const c=CONV[cvL];let sc=0;c.m.forEach((m,i)=>{if((cvA[i]===1)===m.ai)sc++});cvDone[cvL]=true;cvSc[cvL]=sc;
+ dispatchEvent(new CustomEvent('room:open',{detail:{id:'computer',level:cvL+1,score:sc,total:4}}));
+ const rev=c.m.map((m,i)=>{const ok=(cvA[i]===1)===m.ai;return `<div style="border:1px solid ${ok?'#4cd27a':'#ff5a4d'};border-radius:10px;padding:10px;margin:8px 0;background:rgba(10,13,18,.7)"><div style="font:15px/1.5 Georgia,serif;margin-bottom:6px">"${m.t}"</div><div style="font-size:13px">You said <b>${cvA[i]?'AI':'HUMAN'}</b> · Answer: <b style="color:${m.ai?'#ff9d8a':'#8CCFE0'}">${m.ai?'AI':'HUMAN'}</b> ${ok?'✓':'✗'}</div><div style="font-size:14px;margin-top:4px;color:var(--b)">${m.why}</div></div>`}).join('');
+ const nxt=cvL<2;
+ $('pic').innerHTML=`<div style="max-width:640px;margin:0 auto"><h2>Level ${cvL+1} complete</h2><p style="font:700 48px Georgia,serif;color:var(--au);margin:4px 0">${sc} / 4</p>${rev}<div style="border:1px solid var(--au);border-radius:10px;padding:12px;margin:12px 0"><b style="color:var(--au)">Clues to ask yourself</b><ul style="margin:6px 0 8px;padding-left:20px"><li>Does it sound like a natural, personal reply?</li><li>Does it give general advice or neatly organised suggestions?</li><li>Does it react to the other person's specific point?</li><li>Does it sound unusually structured or predictable?</li></ul><b style="color:#ff9d8a">Remember:</b> these clues are not proof. AI can write casually, and humans can write professionally. You cannot always tell by reading a message, so investigate instead of assuming that formal means AI and casual means human.</div><div style="text-align:center">${nxt?'<button class="btn" id="cNext">Start Level '+(cvL+2)+' →</button> ':''}<button class="btn ghost" id="cRe">Replay level</button> <button class="btn ghost" id="cMenu">All levels</button> <button class="btn ghost" id="pq">← Back to the room</button></div></div>`;
+ $('pq').onclick=closePics;$('cMenu').onclick=cvMenu;$('cRe').onclick=()=>cvStart(cvL);if(nxt)$('cNext').onclick=()=>cvStart(cvL+1);$('pic').scrollTop=0}
+
+/* ================= LESSON CARDS + PROGRESS ================= */
+const LESSON={
+ board:['Why pictures can fool us','AI can now make pictures that look like real photographs. Looking closely helps, but it is not proof.',['Check small details: hands, text on signs, reflections and repeated patterns.','Real photos are often messy, with uneven light and clutter. AI pictures can look too perfect.','Always ask: where did this picture come from?']],
+ video:['How to check a video','Videos can be made or changed by AI, and real videos can be shared with false labels.',['Watch hands, faces and objects. Do they change shape or melt?','Does the movement feel too smooth or floaty?','Do details appear or vanish?','Find the original source before you share.']],
+ text:['Human or AI writing?','AI writing can be casual too, so you have to look at the clues, not just the style.',['Look for specific personal details such as names, places and real events.','Real people are messy: slang, slips and unfinished thoughts.','AI is often neat and general, and likes a tidy ending.','AI-detector websites are not reliable, so use clues.']]};
+function lesson(k,next){const L=LESSON[k];$('panel').style.display='none';$('pic').style.display='block';
+ $('pic').innerHTML=`<div style="max-width:620px;margin:0 auto"><h2>${L[0]}</h2><div class="st">READ THIS FIRST · 1 MINUTE</div><p style="font-size:17px;line-height:1.5">${L[1]}</p><ul style="font-size:16px;line-height:1.5;padding-left:20px">${L[2].map(x=>`<li style="margin:6px 0">${x}</li>`).join('')}</ul><p style="color:var(--b);font-size:14px">These clues are not proof. Think, then decide.</p><div style="text-align:center;margin-top:14px"><button class="btn" id="ls">Start the investigation →</button> <button class="btn ghost" id="pq">← Back to the room</button></div></div>`;$('ls').onclick=next;$('pq').onclick=closePics}
+const TOTAL=5,doneSet=new Set();
+addEventListener('room:open',e=>{const d=e.detail||{};if(!(d.done||d.level===3||d.id==='drawer'))return;doneSet.add(d.id);
+ pins.forEach(p=>{if(p.m.userData.id===d.id&&!p.b.dataset.ok){p.b.dataset.ok=1;p.b.textContent='✓ '+p.b.textContent;p.b.style.borderColor='#4cd27a';p.b.style.color='#4cd27a'}});
+ const sm=$('hud').querySelector('small');sm.textContent='INVESTIGATIONS '+Math.min(doneSet.size,TOTAL)+' / '+TOTAL+(doneSet.size>=TOTAL?' · CASE CLOSED!':'')});
+/* ================= loop ================= */
+let intro=null,dust;function dustA(n,dt){if(window.rainT)window.rainT.offset.y-=dt*1.1;if(dust){dust.position.y=Math.sin(n/2500)*.03;dust.rotation.y+=dt*.02}}
+let last=performance.now();const fw=new THREE.Vector3(),rt=new THREE.Vector3(),pv=new THREE.Vector3();
+function frame(now){requestAnimationFrame(frame);if(ACT||PAUSED)return;const dt=Math.min(.05,(now-last)/1000);last=now;dustA(now,dt);anim(now);
+ if(tween){const k=Math.min(1,(now-tween.t0)/tween.ms),e=ease(k);cam.position.lerpVectors(tween.p0,tween.p1,e);cam.quaternion.slerpQuaternions(tween.q0,tween.q1,e);if(k>=1){const d=tween.done;tween=null;busy=false;d&&d()}}
+ else if(!closeup){fw.set(-Math.sin(yaw),0,-Math.cos(yaw));rt.set(Math.cos(yaw),0,-Math.sin(yaw));
+  let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+  if(Math.abs(f)>.05||Math.abs(s)>.05){goal.copy(pos).addScaledVector(fw,f*2*dt*3).addScaledVector(rt,s*2*dt*3);fit(goal);pos.copy(goal)}
+  else pos.lerp(goal,Math.min(1,dt*3));fit(pos);if(intro){const k=Math.min(1,(now-intro.t0)/intro.ms),e=ease(Math.max(0,(k-.25)/.75));yaw=intro.y0+(intro.y1-intro.y0)*e;pitch=intro.p0+(intro.p1-intro.p0)*e;if(k>=1)intro=null}
+  cam.position.copy(pos);cam.rotation.set(pitch,yaw,0,'YXZ')}
+ for(const p of pins){if(closeup||busy){p.b.style.display='none';continue}p.m.getWorldPosition(pv);pv.y+=(({board:.75,cabinet:.75,shelf:.95})[p.m.userData.id]||.22);const dist=cam.position.distanceTo(pv);pv.project(cam);
+  if(pv.z>1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05||dist>5){p.b.style.display='none';continue}p.b.style.display='block';p.b.style.transform=`translate(${(pv.x*.5+.5)*innerWidth}px,${(-pv.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}
+ R.render(scene,cam)}
+cam.position.copy(pos);cam.rotation.set(pitch,yaw,0,'YXZ');requestAnimationFrame(frame);
+
+/* ===== hub: smartphone, tap feedback, target highlight ===== */
+function smartphone(){const g=new THREE.Group();g.add(box(.075,.009,.15,M(0x15191d,.3,.6)));
+ const sc=tex(128,256,(c,w,h)=>{c.fillStyle='#0d2a33';c.fillRect(0,0,w,h);c.fillStyle='#8CCFE0';c.font='bold 16px sans-serif';c.fillText('Messages',14,24);[[40,'#1d4d57','YOU WON! 🎁'],[96,'#27323a','Click to claim'],[152,'#1d4d57','Send your code now!']].forEach(a=>{c.fillStyle=a[1];c.fillRect(10,a[0],108,40);c.fillStyle='#F3F0E8';c.font='13px sans-serif';c.fillText(a[2],16,a[0]+25)})});
+ const s=new THREE.Mesh(new THREE.PlaneGeometry(.065,.135),new THREE.MeshBasicMaterial({map:sc,toneMapped:false}));s.rotation.x=-Math.PI/2;s.position.y=.0052;g.add(s);return g}
+let TGT=null,PEND=null,BUILT=false,TURN=null,PING=null,PULSE=null;const RINGS={};
+const ringM=k=>RINGS[k]||(RINGS[k]=(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.12,.16,40),new THREE.MeshBasicMaterial({color:0xE7B85C,transparent:true,opacity:.8,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide}));m.renderOrder=999;scene.add(m);return m})());
+const ringS=h=>{try{const p=h.geometry.parameters;return Math.max(.1,Math.max(p.width,p.height,p.depth)*.6)/.14}catch(e){return 1.4}};
+function anim(now){
+ if(TURN){const k=Math.min(1,(now-TURN.t0)/TURN.ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;yaw=TURN.y0+(TURN.y1-TURN.y0)*e;pitch=TURN.p0+(TURN.p1-TURN.p0)*e;if(k>=1)TURN=null}
+ if(PING){const k=(now-PING.t0)/450,r=ringM('t');if(k>=1){r.visible=false;PING=null}else{r.visible=true;r.position.copy(PING.v);r.lookAt(cam.position);r.scale.setScalar(PING.s*(1+k*1.6));r.material.opacity=.9*(1-k)}}
+ if(PULSE){const k=(now-PULSE.t0)/380;if(k>=1){PULSE.g.scale.setScalar(PULSE.s);PULSE=null}else PULSE.g.scale.setScalar(PULSE.s*(1+.16*Math.sin(k*Math.PI)))}
+ if(TGT){const r=ringM('g');r.visible=true;TGT.hs[0].getWorldPosition(TGT.v);r.position.copy(TGT.v);r.lookAt(cam.position);r.scale.setScalar(TGT.s*(1+.18*Math.sin(now/260)));r.material.opacity=.55+.35*Math.sin(now/260)}else if(RINGS.g)RINGS.g.visible=false}
+function turnTo(v){const dx=v.x-pos.x,dy=v.y-pos.y,dz=v.z-pos.z,y1=Math.atan2(-dx,-dz),p1=Math.max(-1.1,Math.min(1.1,Math.atan2(dy,Math.hypot(dx,dz))));let d=y1-yaw;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;TURN={t0:performance.now(),ms:700,y0:yaw,y1:yaw+d,p0:pitch,p1}}
+function setTarget(n,text){PEND={n,text};if(BUILT)applyTarget()}
+function applyTarget(){if(!PEND)return;const n=PEND.n,text=PEND.text;PEND=null;clearTarget(true);const hs=hits.filter(h=>h.userData.cases&&h.userData.cases.includes(n));if(!hs.length)return;
+ TGT={n,hs,v:new THREE.Vector3(),s:ringS(hs[0])};pins.forEach(p=>p.b.classList.toggle('hot',hs.includes(p.m)));
+ const g=$('guide');g.innerHTML='<span></span><button id="gx" aria-label="Dismiss">✕</button>';g.firstChild.textContent=text;g.style.display='block';$('gx').onclick=()=>clearTarget();
+ const v=new THREE.Vector3();hs[0].getWorldPosition(v);turnTo(v)}
+function clearTarget(quiet){const had=!!TGT;TGT=null;const g=$('guide');if(g)g.style.display='none';pins.forEach(p=>p.b.classList.remove('hot'));if(had&&!quiet)post({type:'target-cleared'})}
+function ping(h){const v=new THREE.Vector3();h.getWorldPosition(v);PING={t0:performance.now(),v,s:ringS(h)};const g=h.parent;if(g&&g!==scene&&['computer','tablet','phone','mobile','lens'].includes(h.userData.id))PULSE={g,t0:performance.now(),s:g.scale.x}}
+function chooser(list){const T={5:'Case 6 · Can AI Be Wrong? (written investigations)',6:'Case 7 · Digital Footprint'},c=$('choose');c.innerHTML='<b>Case files</b><p style="margin:6px 0 10px">Which case file do you want to open?</p>'+list.map(n=>`<button class="btn" data-n="${n}" style="display:block;width:100%;margin:6px 0">${T[n]}</button>`).join('')+'<button class="btn ghost" id="chx" style="width:100%;margin-top:6px">Cancel</button>';c.style.display='block';c.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{c.style.display='none';clearTarget(true);post({type:'target-cleared'});post({type:'open-case',n:+b.dataset.n})});$('chx').onclick=()=>{c.style.display='none'}}
+function tapObj(h){const a=h.userData.act;ping(h);const p=pins.find(x=>x.m===h);if(p){p.b.classList.add('tap');setTimeout(()=>p.b.classList.remove('tap'),500)}
+ setTimeout(()=>{if(a.board)post({type:'open-board'});else if(a.list)post({type:'open-list'});else if(a.multi){if(TGT&&a.multi.includes(TGT.n)){const n=TGT.n;clearTarget(true);post({type:'target-cleared'});post({type:'open-case',n})}else chooser(a.multi)}else{if(TGT)clearTarget(true);post({type:'target-cleared'});post({type:'open-case',n:a.n})}},450)}
+function applyProgress(){pins.forEach(p=>{const cs=p.m.userData.cases;if(!cs||!cs.length||!p.b.dataset.base)return;const ok=cs.every(c=>HUBDONE.has(c));p.b.textContent=(ok?'✓ ':'')+p.b.dataset.base;p.b.style.borderColor=ok?'#4cd27a':'';p.b.style.color=ok?'#4cd27a':''});const sm=$('hud').querySelector('small');if(sm&&HUB)sm.textContent='CASES SOLVED '+HUBDONE.size+' / 9'}
+addEventListener('message',e=>{const d=e.data||{};if(d.type==='progress'){HUBDONE=new Set(d.done||[]);applyProgress()}else if(d.type==='target')setTarget(d.n,d.text);else if(d.type==='clear')clearTarget();else if(d.type==='pause')PAUSED=true;else if(d.type==='resume'){PAUSED=false;size()}});
+function startAct(){document.body.classList.add('act');$('load').style.display='none';
+ if(ACT==='grid'){pq=[];ps=0;gq=shuf(GRID);gi=0;$('pic').style.display='block';round2()}else if(ACT==='text'){startMedia('text')}else if(ACT==='chat'){cvMenu()}
+ new MutationObserver(()=>document.querySelectorAll('#pq').forEach(b=>{if(b.textContent.indexOf('Continue')<0)b.textContent='Continue →'})).observe($('pic'),{childList:true,subtree:true})}
+post({type:'ready'});
+if(location.protocol==='file:')$('lerr').textContent='Open this page from a web address (https://…), not as a local file – browsers block 3D models from file://.';
+if(ACT)startAct();else build().catch(e=>{$('lerr').textContent='Error: '+e.message;$('enter').style.display='inline-block'});
+</script></body></html>
